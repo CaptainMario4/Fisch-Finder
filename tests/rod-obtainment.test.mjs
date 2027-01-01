@@ -80,11 +80,12 @@ test('guide opens prerequisite rods on request, keeps unavailable warnings, and 
   const {default:Guide}=await server.ssrLoadModule('/src/components/RodGuide.tsx');
   const a={...base,recommendations:[],obtainment:mod.extractRodObtainment('== Obtainment ==\nUse {{Rod|Other Rod}}.')};
   const b={...base,recommendations:[],page:'Other Rod',name:'Other Rod',unavailable:true,obtainment:mod.extractRodObtainment('== Obtainment ==\nUse {{Rod|Target Rod}}.')};
-  const render=rod=>renderToString(React.createElement(Guide,{rod,rods:[a,b],questError:'',progress:{},storageAvailable:true,toggle(){},clear(){},openRod(){}})).replace(/<!--[\s\S]*?-->/g,'');
-  const html=render({...a,questReferences:undefined,quest:''});
+  // The flow chart explains one step at a time: the first one without a tick.
+  const render=(rod,progress={})=>renderToString(React.createElement(Guide,{rod,rods:[a,b],questError:'',progress,storageAvailable:true,toggle(){},clear(){},openRod(){}})).replace(/<!--[\s\S]*?-->/g,'');
+  const html=render({...a,questReferences:undefined,quest:''},{'targetrod|level':true});
   assert.match(html,/<button[^>]*>Other Rod \(unavailable\) →/);assert.match(html,/How to get it/);assert.ok(html.length<30000,'cyclic dependencies must terminate');
   assert.match(render(b),/Marked unavailable on the wiki/);
-  assert.match(render({...a,questReferences:mod.rodQuestReferences('[[Unlock Quest]]')}),/href="\/quests\?quest=Unlock\+Quest/);
+  assert.match(render({...a,questReferences:mod.rodQuestReferences('[[Unlock Quest]]')},{'targetrod|level':true}),/href="\/quests\?quest=Unlock\+Quest/);
   const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
   for(const [,id] of html.matchAll(/for="([^"]+)"/g))assert.ok(ids.includes(id),'every checkbox is labelled');
  }finally{await server.close();}

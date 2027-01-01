@@ -2,10 +2,13 @@
 import { savedDataset } from '../lib/persistent-backup';
 import Layout from '../layouts/Layout.astro';
 import QuestHelper from '../components/QuestHelper';
+import { scheduleFallback } from '../lib/schedules';
+import { getCachedCompanionDataset } from '../lib/companions';
 import { getCachedQuestDataset, questFallback } from '../lib/quests';
 const initialData = savedDataset('quests', getCachedQuestDataset());
+const companionNames = savedDataset('companions', getCachedCompanionDataset()).companions.map(companion => companion.name);
 ---
 <Layout title="Quest Helper" description="Search Fisch quests and follow expanded guides with objectives, required fish, mutation and rod guidance, rewards, and a saved checklist.">
-  <QuestHelper client:load initialData={initialData} />
+  <QuestHelper client:load initialData={initialData} initialSchedules={scheduleFallback} companionNames={companionNames} />
   <noscript><p class="max-w-6xl mx-auto px-lg py-lg">Enable JavaScript to search quests, open guides, and save checklist progress.</p></noscript>
 </Layout>

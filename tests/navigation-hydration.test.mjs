@@ -23,11 +23,12 @@ test('navigation fixture detects a React-owned noscript removed by the router', 
  assert.notDeepEqual(navigatedTree(previousMarkup), initialTree(previousMarkup));
 });
 
-test('fish and rod islands retain identical hydration trees after client navigation', async t => {
+test('every finder retains an identical hydration tree after client navigation', async t => {
  const server = await createServer({ configFile: false, server: { middlewareMode: true }, esbuild: { jsx: 'automatic' } });
  try {
   for (const [component, lib, fallback, page] of [
    ['FishDatabase', 'fisch', 'fallback', 'index'], ['RodDatabase', 'rods', 'rodFallback', 'rods'],
+   ['CompanionDatabase', 'companions', 'companionFallback', 'companions'], ['QuestHelper', 'quests', 'questFallback', 'quests'],
   ]) {
    await t.test(component, async () => {
     const { default: Component } = await server.ssrLoadModule(`/src/components/${component}.tsx`);

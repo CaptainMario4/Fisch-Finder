@@ -2,10 +2,11 @@
 import { savedDataset } from '../lib/persistent-backup';
 import Layout from '../layouts/Layout.astro';
 import CompanionDatabase from '../components/CompanionDatabase';
+import { scheduleFallback } from '../lib/schedules';
 import { getCachedCompanionDataset, companionFallback } from '../lib/companions';
 const initialData = savedDataset('companions', getCachedCompanionDataset());
 ---
 <Layout title="Companions" description="Search Fisch companions, compare their abilities and level bonuses, and find their food, locations, and obtainment requirements.">
-  <CompanionDatabase client:load initialData={initialData} />
+  <CompanionDatabase client:load initialData={initialData} initialSchedules={scheduleFallback} />
   <noscript><p class="max-w-6xl mx-auto px-lg py-lg">Enable JavaScript to search, filter, and open companion details.</p></noscript>
 </Layout>

@@ -9,7 +9,7 @@
 .finder-nav :is(a,button):focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
 @media(max-width:959px){
   .site-nav .finder-nav{gap:12px;padding:12px 16px;min-height:68px}
-  .site-nav .finder-brand{font-size:1rem}
+  .site-nav .finder-brand{font-size:1rem;white-space:nowrap}
   .finder-menu-toggle{display:flex}
   .finder-links{display:none;position:absolute;top:100%;left:0;right:0;padding:12px 16px;flex-direction:column;align-items:stretch;gap:4px;border-bottom:1px solid var(--color-rule);background:var(--color-paper);box-shadow:0 12px 18px rgba(0,0,0,.1);z-index:60}
   .site-nav[data-menu-open] .finder-links{display:flex}
@@ -17,4 +17,4 @@
   .finder-actions .theme-toggle{min-height:44px;font-size:.8rem;padding:7px 9px;gap:7px}
 }
 @media(max-width:560px){.finder-actions .finder-theme-label{display:none}}
-@media(max-width:359px){.site-nav .finder-nav{gap:8px;padding-inline:12px}}
+@media(max-width:359px){.site-nav .finder-nav{gap:8px;padding-inline:12px}.theme-toggle>svg{display:none}}

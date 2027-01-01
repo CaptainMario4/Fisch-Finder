@@ -1,0 +1,38 @@
+/* A rod's steps as a flow chart. Lines are drawn behind the boxes by RodFlow. */
+.flow{display:flex;flex-direction:column;gap:22px;padding-top:6px}
+.flow-chart{position:relative}
+.flow-lines{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.flow-lines path{fill:none;stroke:var(--color-rule);stroke-width:2.5;stroke-linecap:round}
+.flow-lines .flow-line-done{stroke:var(--color-accent)}
+.flow-column{position:relative;min-width:0}
+.flow-column ol{display:flex;flex-direction:column;list-style:none}
+.flow-wide .flow-chart{display:grid;align-items:center;gap:clamp(36px,6%,60px)}
+.flow-wide .flow-column ol{gap:34px}.flow-wide .flow-collect{display:flex;flex-direction:column;gap:14px}.flow-wide .flow-collect ol{gap:12px}
+.flow-grouped .flow-chart{display:flex;flex-direction:column;align-items:stretch;gap:36px}
+.flow-grouped .flow-column>div:only-child>ol{flex-direction:row;justify-content:center;align-items:center;gap:52px}.flow-grouped .flow-column>div:only-child>ol>li{flex:0 1 340px}
+.flow-grouped .flow-chart .flow-collect{padding:16px;border:1.5px solid var(--color-rule);border-radius:18px}.flow-grouped .flow-chart .flow-collect ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:stretch;gap:12px}
+.flow-stacked .flow-chart,.flow-stacked .flow-column ol{display:flex;flex-direction:column;gap:22px}
+.flow-stacked .flow-collect{padding-left:36px}.flow-stacked .flow-collect ol{gap:12px}.flow-stacked .flow-collect>div+div{margin-top:16px}
+.flow-column :is(h4,h5){margin:0 0 8px;font-size:.875rem;font-weight:600;color:var(--color-mute)}.flow-wide .flow-collect h4{margin:0;text-align:center}
+.flow-node{min-width:0;border:1.5px solid var(--color-rule);border-radius:14px;background:var(--color-paper);overflow:hidden}
+.flow-node-face{display:flex;align-items:stretch}
+.flow-tick{flex:none;display:grid;place-items:start center;width:46px;min-height:58px;padding-top:16px;cursor:pointer}
+.flow-node-face button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px 12px 0;text-align:left}
+.flow-node-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:1rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.flow-node-sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.875rem;line-height:1.35;color:var(--color-mute);overflow-wrap:anywhere}
+.flow em{margin-top:3px;padding:1px 8px;border-radius:6px;background:var(--color-warning-soft);color:var(--color-warning);font-size:.875rem;font-style:normal;font-weight:600;overflow-wrap:anywhere}
+.flow-node:hover{border-color:var(--color-mute)}
+.flow-node-done{border-color:var(--color-accent);background:var(--color-selection)}
+.flow-node-next{border-color:var(--color-accent)}
+.flow-node-open{border-color:var(--color-accent);box-shadow:0 0 0 1.5px var(--color-accent)}
+.flow-goal{display:flex;align-items:center;gap:12px;padding:16px 14px;border-radius:14px;background:var(--color-accent);color:var(--color-paper)}
+.flow-goal>span:last-child{min-width:0;display:flex;flex-direction:column;gap:2px;font-size:.875rem;line-height:1.35}.flow-goal strong{font-size:1.06rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.flow-goal-icon{flex:none;display:grid}
+.flow-detail{display:flex;flex-direction:column;gap:10px;min-width:0}
+.flow-wide>.flow-detail{padding:18px 20px;border-radius:14px;background:var(--color-paper);scroll-margin-block:16px}
+.flow-stacked .flow-detail{padding:0 14px 14px 46px}.flow-stacked .flow-detail>.finder-step-sub{display:none}.flow-stacked .flow-node-open :is(.flow-node-title,.flow-node-sub){display:block}
+.flow-detail-label{font-size:.875rem;font-weight:600;color:var(--color-accent)}
+.flow .flow-detail h4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:-6px 0 0;font-size:1.15rem;font-weight:700;color:var(--color-ink)}
+.flow-detail ul{display:grid;gap:6px;max-width:68ch;padding-left:20px;list-style:disc;font-size:.94rem;color:var(--color-ink-soft);overflow-wrap:anywhere}
+.flow-detail-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;font-size:.94rem}.flow-detail-links a{display:inline-flex;align-items:center;min-height:44px}
+@media(forced-colors:active){.flow-lines path{stroke:CanvasText}.flow-goal{border:2px solid}}

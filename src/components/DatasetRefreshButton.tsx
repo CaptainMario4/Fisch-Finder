@@ -16,7 +16,7 @@ export default function DatasetRefreshButton({ endpoint, loading, onRefresh }: {
     window.addEventListener('focus', update);
     return () => { clearTimeout(timer); window.removeEventListener(cooldownEvent, update); window.removeEventListener('storage', update); window.removeEventListener('focus', update); };
   }, [endpoint]);
-  return <button className="fish-refresh" disabled={loading || remaining > 0} onClick={onRefresh} title={remaining ? 'Manual refresh has a five-minute cooldown. Automatic checks use a six-hour cache.' : 'Check for updated wiki data'}>
+  return <button type="button" className="finder-clear" disabled={loading || remaining > 0} onClick={onRefresh} title={remaining ? 'Manual refresh has a five-minute cooldown. Automatic checks use a six-hour cache.' : 'Check for updated wiki data'}>
     {loading ? 'Refreshing…' : remaining ? cooldownLabel(remaining) : 'Refresh data'} <span aria-hidden="true">↻</span>
   </button>;
 }

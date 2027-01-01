@@ -8,7 +8,6 @@ import { withCachedSecondary } from '../lib/secondary-source';
 const initialData = savedDataset('rods', withCachedSecondary(getCachedRodDataset(), 'rods', rodFallback.rods));
 ---
 <Layout title="Rod Finder" description="Find any Fisch rod and follow a step-by-step checklist to get it, with stats, abilities and enchant recommendations from Fischipedia.">
-  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" />
   <RodDatabase client:load initialData={initialData} initialSchedules={scheduleFallback} />
   <noscript><p class="max-w-6xl mx-auto px-lg py-lg">Enable JavaScript to search, filter, and open rod details.</p></noscript>
 </Layout>

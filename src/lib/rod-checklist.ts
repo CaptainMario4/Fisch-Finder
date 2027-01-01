@@ -9,6 +9,7 @@ import { purchasePath } from './rod-purchase';
 import { fishMatch, fold } from './quest-search';
 import { matchPathQuest, pathObjective, pathQuestReferences, pathReferencedRods, rodQuestPaths } from './rod-quest-path';
 import { reviewedAccess, reviewedGuide } from './rod-guides';
+import { readMarks } from './read-marks';
 
 export type RodLink = { page:string; label:string; unavailable:boolean };
 export type GuideLine = { heading?:string; text:string; rods?:RodLink[] };
@@ -178,10 +179,4 @@ export function rodChecklist(rod:Rod,rods:Rod[],data?:QuestDataset):RodChecklist
 }
 
 export const progressKey=(rod:Rod,step:ChecklistStep)=>fold(rod.page)+'|'+step.id;
-export function readRodProgress(value:string|null):Record<string,true> {
- try{
-  const saved=JSON.parse(value??'{}');
-  if(!saved||typeof saved!=='object'||Array.isArray(saved))return {};
-  return Object.fromEntries(Object.entries(saved).filter(([key,done])=>done===true&&/^[a-z0-9]+\|[a-z0-9:]+$/.test(key)).slice(0,10000)) as Record<string,true>;
- }catch{return {};}
-}
+export const readRodProgress=(value:string|null)=>readMarks(value,/^[a-z0-9]+\|[a-z0-9:]+$/);

@@ -7,7 +7,7 @@ import { scheduleFallback } from '../lib/schedules';
 import { withCachedSecondary } from '../lib/secondary-source';
 const initialData = savedDataset('fish', withCachedSecondary(getCachedDataset(), 'fish', fallback.fish));
 ---
-<Layout title="Fisch Database" description="Search Fisch fish by name or region and compare their listed locations, preferred bait, time, weather, and seasons using Fischipedia data.">
+<Layout title="Fish Finder" description="Find any Fisch fish: where it is, its preferred bait, time, weather and season, and which rods and quests need it. Data from Fischipedia.">
   <FishDatabase client:load initialData={initialData} initialSchedules={scheduleFallback} />
   <noscript><p class="max-w-6xl mx-auto px-lg py-lg">Enable JavaScript to search, filter, and open fish details.</p></noscript>
 </Layout>

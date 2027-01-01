@@ -37,7 +37,7 @@ test('router reuse bypasses downloads, preserves the pristine document, and inva
   listeners.get('astro:page-load')();assert.equal(root.dataset.navSource,'network');
   const second=event();before(second);await second.loader();assert.equal(downloads,1);assert.notEqual(second.newDocument,first.newDocument);
   listeners.get('astro:page-load')();assert.equal(root.dataset.navSource,'memory');
-  listeners.get('fischfinder:dataset-refreshed')({detail:'/api/rods.json?schema=7'});
+  listeners.get('fischfinder:dataset-refreshed')({detail:'/api/rods.json?schema=8'});
   const third=event();third.loader=third.loader.bind(third);before(third);await third.loader();assert.equal(downloads,2);
   const form=event();form.formData={};const originalLoader=form.loader;before(form);assert.equal(form.loader,originalLoader);
   const aborted=event();aborted.signal=AbortSignal.abort();before(aborted);await aborted.loader();assert.equal(downloads,2);

@@ -86,9 +86,9 @@ test('public data cache preserves refresh, expiry, and storage failure behavior'
    globalThis.CustomEvent=class {constructor(type,options){this.type=type;this.detail=options.detail;}};
    globalThis.fetch=async()=>({ok:true,json:async()=>value()});
    try {
-    const mod=await fresh();await mod.fetchDataset('/api/rods.json?schema=7',options(false),validate);assert.equal(events.length,0);
-    await mod.fetchDataset('/api/rods.json?schema=7',options(true),validate);
-    assert.equal(events.length,1);assert.equal(events[0].type,'fischfinder:dataset-refreshed');assert.equal(events[0].detail,'/api/rods.json?schema=7');
+    const mod=await fresh();await mod.fetchDataset('/api/rods.json?schema=8',options(false),validate);assert.equal(events.length,0);
+    await mod.fetchDataset('/api/rods.json?schema=8',options(true),validate);
+    assert.equal(events.length,1);assert.equal(events[0].type,'fischfinder:dataset-refreshed');assert.equal(events[0].detail,'/api/rods.json?schema=8');
    } finally {globalThis.document=previousDoc;globalThis.CustomEvent=previousEvent;}
   });
   await t.test('conditional GET and POST retain facts, advance check time, and suppress repeated POSTs',async()=>{

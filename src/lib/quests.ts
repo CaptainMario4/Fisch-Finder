@@ -2,6 +2,7 @@ import { DATASET_MAX_AGE, MANUAL_REFRESH_COOLDOWN } from './refresh-policy';
 import snapshot from '../data/quests-snapshot.json';
 import { questText, wikiTemplates, wikiSection, questReferences, questTables, stableKey } from './quest-wiki';
 import type { QuestRef, QuestTable } from './quest-wiki';
+import { bucketRows, problemText, tolerableGap, wikiApiError } from './wiki-bucket';
 export type QuestTask = { id:string; text:string; fish:QuestRef[]; rods:QuestRef[]; mutations:string[]; solutions?:string[]; wikiLinks?:string[] };
 export type QuestStep = { id:string; title:string; tasks:QuestTask[] };
 export type QuestStage = { id:string; name:string; steps:QuestStep[]; archived:boolean };
@@ -11,7 +12,7 @@ export type Quest = QuestDetails & { id:number; page:string; name:string; npc:st
 export type QuestFish = { page:string; name:string; location:string; bait:string[]; weather:string[]; time:string[]; season:string[]; methods:string[]; maximumWeight:number|null; unavailable:boolean };
 export type QuestRod = { page:string; name:string; stage:string; maximumWeight:number|null; weightLabel:string; level:string; unavailable:boolean; permanentRoute?:boolean };
 export type QuestMutation = { page:string; name:string; notes:string[]; rods:QuestRef[]; url:string };
-export type QuestDataset = { quests:Quest[]; fish:QuestFish[]; rods:QuestRod[]; mutations:QuestMutation[]; fetchedAt:string; mode:'api'|'snapshot'; notice:string };
+export type QuestDataset = { quests:Quest[]; fish:QuestFish[]; rods:QuestRod[]; mutations:QuestMutation[]; fetchedAt:string; mode:'api'|'snapshot'; notice:string; problem?:string; missingFields?:string[] };
 export type RawNpc = Record<string,unknown>;
 type Source = { revision:number; details:QuestDetails };
 type MutationSource = { revision:number; details:QuestMutation };
@@ -117,13 +118,14 @@ export function resolveQuestRequirements(quests:Quest[],fish:QuestFish[],rods:Qu
 export const questFallback=snapshot.data as unknown as QuestDataset;
 const API='https://fischipedia.org/w/api.php';
 const NPC_QUERY="mw.bucket('npcs').select('page_id','page_name','name','location','event','is_quest','is_event','is_removed').limit(5000):run()";
-const FISH_QUERY="mw.bucket('fish').select('page_name','name','location','bestiary','bait','weather','time','season','source','base_weight','is_unob','is_removed').limit(5000):run()";
-const ROD_QUERY="mw.bucket('rods').select('page_name','journal','stage','max_weight','level','source','quest','event','description','hint','is_unob','is_removed').limit(5000):run()";
+// Required columns decide availability and which rods are safe to suggest.
+const fishFields=[['page_name','name','is_unob','is_removed'],['location','bestiary','bait','weather','time','season','source','base_weight']];
+const rodFields=[['page_name','max_weight','source','quest','event','is_unob','is_removed'],['journal','level','description','hint']];
 let sources=Object.fromEntries(Object.entries(snapshot.revisions).map(([id,revision])=>[id,{revision,details:questFallback.quests.find(q=>q.id===Number(id))!}])) as Record<string,Source>;
 let mutationSources=Object.fromEntries(Object.entries(snapshot.mutationRevisions).map(([id,source])=>[id,{revision:source.revision,details:questFallback.mutations.find(m=>m.page===source.page)!}])) as Record<string,MutationSource>;
 let cache:QuestDataset|undefined,expires=0,lastAttempt=0,pending:Promise<QuestDataset>|undefined;
-async function request(params:Record<string,string>){const u=new URL(API);u.search=new URLSearchParams({...params,format:'json',formatversion:'2'}).toString();const response=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(18000),headers:{'User-Agent':'FischFinder/1.0 (read-only quest guide)'}});if(!response.ok)throw new Error('Wiki HTTP '+response.status);const payload=await response.json();if(payload.error)throw new Error('Wiki API error');return payload;}
-async function pages(ids:number[],content:boolean){const batches:number[][]=[];for(let i=0;i<ids.length;i+=50)batches.push(ids.slice(i,i+50));const out:any[]=[];for(let i=0;i<batches.length;i+=2){const replies=await Promise.all(batches.slice(i,i+2).map(batch=>request({action:'query',pageids:batch.join('|'),prop:'revisions',rvprop:content?'ids|content':'ids',...(content?{rvslots:'main'}:{})})));for(const reply of replies){if(!Array.isArray(reply.query?.pages))throw new Error('Missing pages');out.push(...reply.query.pages);}}if(out.length!==ids.length||new Set(out.map(p=>p.pageid)).size!==ids.length||out.some(p=>!ids.includes(p.pageid)||!p.revisions?.[0]?.revid))throw new Error('Incomplete quest pages');return out;}
+async function request(params:Record<string,string>){const u=new URL(API);u.search=new URLSearchParams({...params,format:'json',formatversion:'2'}).toString();const response=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(18000),headers:{'User-Agent':'FischFinder/1.0 (read-only quest guide)'}});if(!response.ok)throw new Error('Wiki HTTP '+response.status);const payload=await response.json();if(payload.error)throw wikiApiError(payload.error);return payload;}
+async function pages(ids:number[],content:boolean){const batches:number[][]=[];for(let i=0;i<ids.length;i+=50)batches.push(ids.slice(i,i+50));const out:any[]=[];for(let i=0;i<batches.length;i+=2){const replies=await Promise.all(batches.slice(i,i+2).map(batch=>request({action:'query',pageids:batch.join('|'),prop:'revisions',rvprop:content?'ids|content':'ids',...(content?{rvslots:'main'}:{})})));for(const reply of replies){if(!Array.isArray(reply.query?.pages))throw new Error('Missing pages');out.push(...reply.query.pages);}}const found=out.filter(p=>p.revisions?.[0]?.revid);if(new Set(out.map(p=>p.pageid)).size!==out.length||found.some(p=>!ids.includes(p.pageid))||!tolerableGap(ids.length-found.length,ids.length))throw new Error(`Incomplete quest pages: ${found.length} of ${ids.length}`);return found;}
 export async function getQuestDataset({forceRefresh=false}:{forceRefresh?:boolean}={}):Promise<QuestDataset>{
  if(pending)return pending;if(cache&&(Date.now()<lastAttempt+MANUAL_REFRESH_COOLDOWN||!forceRefresh&&Date.now()<expires))return cache;lastAttempt=Date.now();
  pending=(async()=>{try{
@@ -133,17 +135,21 @@ export async function getQuestDataset({forceRefresh=false}:{forceRefresh?:boolea
   const categoryIds=new Set(category.map((p:any)=>p.pageid));const raw=all.filter(r=>flag(r.is_quest)||categoryIds.has(Number(r.page_id)));
   for(const item of category)if(!raw.some(r=>Number(r.page_id)===item.pageid))raw.push({page_id:item.pageid,page_name:item.title,name:item.title});
   const ids=[...new Set(raw.map(r=>Number(r.page_id)))];if(ids.some(id=>!Number.isInteger(id)||id<=0)||ids.length<questFallback.quests.length*.7)throw new Error('Incomplete NPC catalog');
-  const revisions=await pages(ids,false),changed=revisions.filter(p=>sources[String(p.pageid)]?.revision!==p.revisions[0].revid),updated={...sources};
-  if(changed.length)for(const p of await pages(changed.map(p=>p.pageid),true)){const rev=p.revisions[0],body=rev.slots?.main?.content;if(typeof body!=='string'||!/\{\{NPCInfobox\b/i.test(body))throw new Error('Missing quest source');updated[String(p.pageid)]={revision:rev.revid,details:extractQuestDetails(body)};}
-  const rawQuests=normalizeQuests(raw,updated);
-  const [fishPayload,rodPayload,mutationPayload]=await Promise.all([request({action:'bucket',query:FISH_QUERY}),request({action:'bucket',query:ROD_QUERY}),request({action:'bucket',query:"mw.bucket('mutations').select('page_id','page_name','name').limit(5000):run()"})]);
-  if(!Array.isArray(fishPayload.bucket)||fishPayload.bucket.length<questFallback.fish.length*.7||!Array.isArray(rodPayload.bucket)||rodPayload.bucket.length<questFallback.rods.length*.7||!Array.isArray(mutationPayload.bucket)||!mutationPayload.bucket.length)throw new Error('Incomplete catch data');
-  const fish=normalizeQuestFish(fishPayload.bucket),rods=normalizeQuestRods(rodPayload.bucket),quests=resolveQuestRequirements(rawQuests,fish,rods,mutationPayload.bucket),needed=new Set(quests.flatMap(q=>q.stages.flatMap(s=>s.steps.flatMap(step=>step.tasks.flatMap(t=>t.mutations)))));
+  const revisions=await pages(ids,false),changed=revisions.filter(p=>sources[String(p.pageid)]?.revision!==p.revisions[0].revid),updated={...sources};let unread=0;
+  if(changed.length)for(const p of await pages(changed.map(p=>p.pageid),true)){const rev=p.revisions[0],body=rev.slots?.main?.content;if(typeof body!=='string'||!/\{\{NPCInfobox\b/i.test(body)){unread++;continue;}updated[String(p.pageid)]={revision:rev.revid,details:extractQuestDetails(body)};}
+  if(!tolerableGap(unread,ids.length))throw new Error(`Missing text for ${unread} quest pages`);
+  // Skip NPCs whose page was deleted or has no guide that can be read yet.
+  const live=new Set(revisions.map(p=>Number(p.pageid)));
+  const rawQuests=normalizeQuests(raw.filter(r=>live.has(Number(r.page_id))&&updated[String(r.page_id)]),updated);
+  const [fishTable,rodTable,mutationPayload]=await Promise.all([bucketRows(request,'fish',fishFields[0],fishFields[1]),bucketRows(request,'rods',rodFields[0],rodFields[1]),request({action:'bucket',query:"mw.bucket('mutations').select('page_id','page_name','name').limit(5000):run()"})]);
+  if(!Array.isArray(fishTable.rows)||fishTable.rows.length<questFallback.fish.length*.7||!Array.isArray(rodTable.rows)||rodTable.rows.length<questFallback.rods.length*.7||!Array.isArray(mutationPayload.bucket)||!mutationPayload.bucket.length)throw new Error('Incomplete catch data');
+  const fish=normalizeQuestFish(fishTable.rows),rods=normalizeQuestRods(rodTable.rows),quests=resolveQuestRequirements(rawQuests,fish,rods,mutationPayload.bucket),needed=new Set(quests.flatMap(q=>q.stages.flatMap(s=>s.steps.flatMap(step=>step.tasks.flatMap(t=>t.mutations)))));
   const mutationRows=mutationPayload.bucket.filter((r:any)=>needed.has(questText(r.name??r.page_name))||needed.has(String(r.page_name))),mIds=[...new Set<number>(mutationRows.map((r:any)=>Number(r.page_id)))],mutationUpdated={...mutationSources};
   if(mIds.length){const revs=await pages(mIds,false),different=revs.filter(p=>mutationSources[String(p.pageid)]?.revision!==p.revisions[0].revid);if(different.length)for(const p of await pages(different.map(p=>p.pageid),true)){const rev=p.revisions[0];if(typeof rev.slots?.main?.content!=='string')throw new Error('Missing mutation source');mutationUpdated[String(p.pageid)]={revision:rev.revid,details:extractQuestMutation(p.title,rev.slots.main.content)};}}
+  const missing=[...fishTable.missing.map(f=>'fish.'+f),...rodTable.missing.map(f=>'rods.'+f)];
   const mutations=mutationRows.map((r:any)=>mutationUpdated[String(r.page_id)]?.details).filter(Boolean);sources=updated;mutationSources=mutationUpdated;
-  cache={quests,fish,rods,mutations,fetchedAt:new Date().toISOString(),mode:'api',notice:''};expires=Date.now()+DATASET_MAX_AGE;return cache;
- }catch{cache={...(cache??questFallback),mode:'snapshot',notice:'Wiki refresh unavailable. Keeping the last successful quest guides, catch data, and source timestamp.'};expires=Date.now()+60000;return cache;}finally{pending=undefined;}})();return pending;
+  cache={quests,fish,rods,mutations,fetchedAt:new Date().toISOString(),mode:'api',notice:'',...(missing.length?{missingFields:missing}:{})};expires=Date.now()+DATASET_MAX_AGE;return cache;
+ }catch(error){console.warn('Quest refresh failed:',problemText(error));cache={...(cache??questFallback),mode:'snapshot',problem:problemText(error),notice:'Wiki refresh unavailable. Keeping the last successful quest guides, catch data, and source timestamp.'};expires=Date.now()+60000;return cache;}finally{pending=undefined;}})();return pending;
 }
 
 /** Page rendering never waits for a wiki request; the browser refreshes stale data. */

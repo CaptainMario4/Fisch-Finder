@@ -1,6 +1,8 @@
 import bundled from '../data/last-good-datasets.json';
 import { validBackup, decodeBackup } from '../../scripts/dataset-backups.mjs';
-type Dataset = { mode: string; fetchedAt: string; notice: string };
+import { withSavedStage } from './rod-stages';
+import type { Rod } from './rods';
+type Dataset = { mode: string; fetchedAt: string; notice: string; problem?: string };
 const local = decodeBackup(bundled);
 const url = 'https://raw.githubusercontent.com/CaptainMario4/Fisch-Finder/main/src/data/last-good-datasets.json';
 let remote: Record<string, unknown> = {}, expires = 0, pending: Promise<void> | undefined;
@@ -11,7 +13,9 @@ export function savedDataset<T extends Dataset>(kind: string, data: T): T {
     const candidate = (source as Record<string, unknown>)[kind];
     if (validBackup(kind, candidate) && Date.parse((candidate as T).fetchedAt) > Date.parse(best.fetchedAt)) best = candidate as T;
   }
-  return best === data ? data : { ...best, mode: 'snapshot', notice: 'Wiki refresh unavailable. Showing the last validated persistent backup with its original source timestamp.' };
+  if (best === data) return data;
+  if (kind === 'rods') best = { ...best, rods: (best as T & { rods: Rod[] }).rods.map(withSavedStage) };
+  return { ...best, ...(data.problem ? { problem: data.problem } : {}), mode: 'snapshot', notice: 'Wiki refresh unavailable. Showing the last validated persistent backup with its original source timestamp.' };
 }
 export async function recoverDataset<T extends Dataset>(kind: string, data: T): Promise<T> {
   if (data.mode === 'api') return data;

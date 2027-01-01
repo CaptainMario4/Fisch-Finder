@@ -13,12 +13,15 @@ const purchaseUri=dataUri(compileFile('../src/lib/rod-purchase.ts').replace("fro
 const craftingUri=dataUri(compileFile('../src/lib/rod-crafting.ts').replace("from './rod-purchase'", "from '"+purchaseUri+"'"));
 const accessUri=dataUri(compileFile('../src/lib/rod-access-cache.ts').replace("import snapshot from '../data/rod-access-snapshot.json';", `const snapshot = ${JSON.stringify(accessSnapshot)};`).replace("from './rod-purchase'", "from '"+purchaseUri+"'").replace("from './rod-crafting'", "from '"+craftingUri+"'"));
 
+const bucketUri=dataUri(compileFile('../src/lib/wiki-bucket.ts'));
+const savedStages=JSON.parse(fs.readFileSync(new URL('../src/data/rod-stages-saved.json',import.meta.url),'utf8'));
+const stagesUri=dataUri(compileFile('../src/lib/rod-stages.ts').replace("import saved from '../data/rod-stages-saved.json';",`const saved = ${JSON.stringify(savedStages)};`));
 const snapshot = JSON.parse(fs.readFileSync(new URL('../src/data/rods-snapshot.json', import.meta.url), 'utf8'));
 const craftingSnapshot = JSON.parse(fs.readFileSync(new URL('../src/data/rod-crafting-snapshot.json', import.meta.url), 'utf8'));
 snapshot.sources={...snapshot.sources,...craftingSnapshot.sources};
 const compiled = ts.transpileModule(fs.readFileSync(new URL('../src/lib/rods.ts', import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-}).outputText.replace(/import \{[^}]*\} from ['\"]\.\/refresh-policy['\"];?/g, 'const DATASET_MAX_AGE = 21600000; const MANUAL_REFRESH_COOLDOWN = 300000;').replace("import snapshot from '../data/rods-snapshot.json';", `const snapshot = ${JSON.stringify(snapshot)};`).replace("import craftingSnapshot from '../data/rod-crafting-snapshot.json';", `const craftingSnapshot = ${JSON.stringify(craftingSnapshot)};`).replace("from './rod-obtainment'", "from '"+obtainUri+"'").replace("import accessSnapshot from '../data/rod-access-snapshot.json';", `const accessSnapshot = ${JSON.stringify(accessSnapshot)};`).replace("from './rod-purchase'", "from '"+purchaseUri+"'").replace("from './rod-access-cache'", "from '"+accessUri+"'").replace("from './rod-crafting'", "from '"+craftingUri+"'");
+}).outputText.replace(/import \{[^}]*\} from ['\"]\.\/refresh-policy['\"];?/g, 'const DATASET_MAX_AGE = 21600000; const MANUAL_REFRESH_COOLDOWN = 300000;').replace("import snapshot from '../data/rods-snapshot.json';", `const snapshot = ${JSON.stringify(snapshot)};`).replace("import craftingSnapshot from '../data/rod-crafting-snapshot.json';", `const craftingSnapshot = ${JSON.stringify(craftingSnapshot)};`).replace("from './rod-obtainment'", "from '"+obtainUri+"'").replace("import accessSnapshot from '../data/rod-access-snapshot.json';", `const accessSnapshot = ${JSON.stringify(accessSnapshot)};`).replace("from './rod-purchase'", "from '"+purchaseUri+"'").replace("from './rod-access-cache'", "from '"+accessUri+"'").replace("from './rod-crafting'", "from '"+craftingUri+"'").replace("from './wiki-bucket'", "from '"+bucketUri+"'").replace("from './rod-stages'", "from '"+stagesUri+"'");
 let moduleId = 0;
 const fresh = () => import('data:text/javascript;base64,' + Buffer.from(compiled + `\n// test ${moduleId++}`).toString('base64'));
 
@@ -141,4 +144,51 @@ test('refresh checks revision IDs, fetches only changed advice, caches, and reta
     const fallback = await freshMod.getRodDataset(); assert.equal(fallback.fetchedAt, snapshot.fetchedAt);
     assert.equal(fallback.rods.length, 264);
   } finally { globalThis.fetch = realFetch; globalThis.Date = RealDate; }
+});
+
+const wikiPages=(params,skip=[])=>({ query: { pages: params.get('pageids').split('|').map(id => skip.includes(id)?{pageid:Number(id),missing:true}:({
+  pageid: Number(id), revisions: [{ revid: snapshot.sources[id]?.revision ?? 1, ...(params.get('rvprop').includes('content') ? { slots: { main: { content: '== Obtainment ==\nBuy it.' } } } : {}) }] })) } });
+const reply=value=>({ok:true,json:async()=>value});
+
+test('a field the wiki removed is found and skipped instead of freezing every rod', async () => {
+  const realFetch=globalThis.fetch,warn=console.warn;console.warn=()=>{};
+  try {
+    const mod=await fresh();let gone=['hunt_focus'],bucketCalls=0;
+    globalThis.fetch=async url=>{const params=new URL(url).searchParams;
+      if(params.get('action')==='bucket'){bucketCalls++;const bad=gone.find(field=>params.get('query').includes(`'${field}'`));return reply(bad?{error:`Field ${bad} not found in bucket rods.`}:{bucket:snapshot.rods});}
+      return reply(params.has('titles')?{query:{pages:[]}}:wikiPages(params));};
+    const data=await mod.getRodDataset();
+    assert.equal(data.mode,'api');assert.equal(data.rods.length,264);assert.deepEqual(data.missingFields,['hunt_focus']);assert.ok(bucketCalls<=12,`${bucketCalls} requests`);
+    // A lost availability flag would mislabel rods, so saved data is kept and the reason is reported.
+    const strict=await fresh();gone=['is_removed'];const kept=await strict.getRodDataset();
+    assert.equal(kept.mode,'snapshot');assert.equal(kept.fetchedAt,snapshot.fetchedAt);assert.match(kept.problem,/is_removed/);
+    const many=await fresh();gone=['lure','luck','control','price','level'];assert.equal((await many.getRodDataset()).mode,'snapshot');
+  } finally {globalThis.fetch=realFetch;console.warn=warn;}
+});
+
+test('the query no longer asks for stage, and saved stages are labelled with their date', async () => {
+  const realFetch=globalThis.fetch;
+  try {
+    const mod=await fresh();const queries=[];
+    globalThis.fetch=async url=>{const params=new URL(url).searchParams;
+      if(params.get('action')==='bucket'){queries.push(params.get('query'));return reply({bucket:snapshot.rods.map(({stage,...rod})=>rod)});}
+      return reply(params.has('titles')?{query:{pages:[]}}:wikiPages(params));};
+    const data=await mod.getRodDataset();assert.equal(data.mode,'api');assert.equal(queries.length,1);assert.ok(!queries[0].includes("'stage'"));
+    const trident=data.rods.find(rod=>rod.page==='Trident Rod');assert.match(trident.stage,/^Stage \d+/);assert.equal(trident.stageAsOf,savedStages.asOf);
+    assert.equal(mod.normalizeRods([{page_id:5,page_name:'Brand New Rod'}],{})[0].stage,'Not listed');
+    assert.equal(mod.normalizeRods([{page_id:5,page_name:'Trident Rod',stage:'9'}],{})[0].stageAsOf,undefined);
+  } finally {globalThis.fetch=realFetch;}
+});
+
+test('one deleted page or repeated row cannot freeze the dataset, but a broad gap still fails', async () => {
+  const realFetch=globalThis.fetch,warn=console.warn;console.warn=()=>{};
+  try {
+    let skip=[String(snapshot.rods[0].page_id)];
+    globalThis.fetch=async url=>{const params=new URL(url).searchParams;
+      if(params.get('action')==='bucket')return reply({bucket:[...snapshot.rods,snapshot.rods[5]]});
+      return reply(params.has('titles')?{query:{pages:[]}}:wikiPages(params,skip));};
+    const data=await (await fresh()).getRodDataset();assert.equal(data.mode,'api');assert.equal(data.rods.length,263);assert.equal(new Set(data.rods.map(rod=>rod.page)).size,263);
+    skip=snapshot.rods.slice(0,40).map(rod=>String(rod.page_id));
+    const failed=await (await fresh()).getRodDataset();assert.equal(failed.mode,'snapshot');assert.match(failed.problem,/224 of 264/);
+  } finally {globalThis.fetch=realFetch;console.warn=warn;}
 });

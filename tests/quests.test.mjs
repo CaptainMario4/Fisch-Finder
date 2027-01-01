@@ -6,7 +6,7 @@ const compile=path=>ts.transpileModule(fs.readFileSync(new URL(path,import.meta.
 const uri=code=>'data:text/javascript;base64,'+Buffer.from(code).toString('base64');
 const wikiCode=compile('../src/lib/quest-wiki.ts'),wiki=await import(uri(wikiCode));
 const snapshot=JSON.parse(fs.readFileSync(new URL('../src/data/quests-snapshot.json',import.meta.url),'utf8'));
-const compiled=compile('../src/lib/quests.ts').replace("import snapshot from '../data/quests-snapshot.json';",`const snapshot=${JSON.stringify(snapshot)};`).replace("from './quest-wiki'",`from '${uri(wikiCode)}'`);
+const compiled=compile('../src/lib/quests.ts').replace("import snapshot from '../data/quests-snapshot.json';",`const snapshot=${JSON.stringify(snapshot)};`).replace("from './quest-wiki'",`from '${uri(wikiCode)}'`).replace("from './wiki-bucket'",`from '${uri(compile('../src/lib/wiki-bucket.ts'))}'`);
 let id=0;const fresh=()=>import(uri(compiled+`\n// ${id++}`));const search=await import(uri(compile('../src/lib/quest-search.ts')));
 
 test('quest parser preserves quantities, mutations, alternatives, variable targets, coordinates and solution table rowspans',async()=>{
@@ -105,4 +105,20 @@ test('quest refresh coalesces calls, caches success, discovers additions and ret
   return {ok:true,json:async()=>result};
  };
  try{const [a,b]=await Promise.all([mod.getQuestDataset(),mod.getQuestDataset()]);assert.equal(a,b);assert.equal(a.mode,'api');assert.ok(a.quests.some(q=>q.name==='New Quest'));assert.ok(search.questOptions(a.quests).location.includes('New Region'));const count=calls;await mod.getQuestDataset();assert.equal(calls,count);await mod.getQuestDataset({forceRefresh:true});assert.equal(calls,count);now+=301000;fail=true;const stale=await mod.getQuestDataset({forceRefresh:true});assert.equal(stale.mode,'snapshot');assert.equal(stale.fetchedAt,a.fetchedAt);assert.equal(stale.quests.length,a.quests.length);assert.ok(stale.notice.includes('last successful'));}finally{globalThis.fetch=originalFetch;Date.now=originalNow;}
+});
+
+test('quests survive a removed rod field and a broken NPC page, and report why a refresh failed',async()=>{
+ const originalFetch=globalThis.fetch,warn=console.warn;console.warn=()=>{};
+ try{
+  const mod=await fresh(),old=mod.questFallback.quests;let down=false;
+  const raw=[...old.map(q=>({page_id:q.id,page_name:q.page,name:q.npc,location:q.locations,event:q.events,is_removed:q.status==='unavailable',is_quest:true})),{page_id:999999,page_name:'Blanked NPC',is_removed:false,is_quest:true}];
+  globalThis.fetch=async url=>{const p=new URL(url).searchParams,query=p.get('query')??'';let result;
+   if(down)return {ok:false,status:403,json:async()=>({})};
+   if(p.get('action')==='bucket'){assert.ok(!query.includes("'stage'"));result=query.includes("'hint'")?{error:'Field hint not found in bucket rods.'}:{bucket:query.includes("bucket('npcs')")?raw:query.includes("bucket('fish')")?old.length&&mod.questFallback.fish.map(f=>({page_name:f.page,name:f.name})):query.includes("bucket('rods')")?mod.questFallback.rods.map(r=>({page_name:r.page,max_weight:1})):[{page_id:888888,page_name:'Unrelated',name:'Unrelated'}]};}
+   else if(p.get('list')==='categorymembers')result={query:{categorymembers:[]}};
+   else result={query:{pages:p.get('pageids').split('|').map(key=>({pageid:Number(key),revisions:[{revid:snapshot.revisions[key]??1,...(p.get('rvslots')?{slots:{main:{content:'This page was blanked.'}}}:{})}]}))}};
+   return {ok:true,json:async()=>result};};
+  const data=await mod.getQuestDataset();assert.equal(data.mode,'api');assert.equal(data.quests.length,old.length);assert.deepEqual(data.missingFields,['rods.hint']);
+  down=true;const failed=await (await fresh()).getQuestDataset();assert.equal(failed.mode,'snapshot');assert.equal(failed.problem,'Wiki HTTP 403');
+ }finally{globalThis.fetch=originalFetch;console.warn=warn;}
 });

@@ -20,6 +20,10 @@ The `/rods` page searches rods by name, journal region, obtainment method, and r
 
 `src/lib/rods.ts` reads the Fischipedia `rods` bucket and checks individual page revision IDs. Only changed pages need their recommendation text downloaded. Advice comes from each page’s Enchanting template; absent advice is labeled “No recommendation listed.” A bundled snapshot keeps the page usable during source outages. Automatic checks use a 30 minute server cache, and manual checks are limited to once per minute per server instance. New rods and changed stages or recommendations become searchable after a successful refresh.
 
+Fischipedia stopped listing rod stages on November 21, 2026. `src/data/rod-stages-saved.json` keeps the last published values, and the page labels them with that date. Newer rods show "Not listed".
+
+If the wiki removes another optional field, `src/lib/wiki-bucket.ts` finds it, loads the rest, and lists it under `missingFields` in the API response. When a refresh fails outright, saved data stays up and `problem` gives the reason. The "Save last-good wiki datasets" workflow fails when any dataset is more than 24 hours old or a field goes blank for every entry. Fischipedia's bot protection refuses GitHub's servers, so the wiki is read through the Wix site's API.
+
 ## Companions
 
 The `/companions` page searches companion names, locations, food, abilities, and obtainment requirements. Filter by location, event, obtainment method, ability type, and All / Available / Unavailable. Sort by name, location, or obtainment. Desktop rows and mobile cards open full abilities with cooldowns, base and max-level values, feeding requirements, gameplay notes, and Relic Construct's level-dependent buffs. Search, filters, and the selected companion are shareable through the URL.

@@ -8,17 +8,20 @@ import { attachPurchaseAccess } from './rod-purchase';
 import type { AccessGuides, PurchaseAccess } from './rod-purchase';
 import { attachCraftingAccess } from './rod-crafting';
 import { withPurchaseAreas } from './rod-access-cache';
+import { bucketRows, problemText, tolerableGap, wikiApiError } from './wiki-bucket';
+import { withSavedStage } from './rod-stages';
 
 const API = 'https://fischipedia.org/w/api.php';
-const fields = ['page_id','page_name','journal','event','source','quest','price','price_type','level','stage','lure','luck','control','resilience','max_weight','durability','disturbance','hunt_focus','pref_disturb','line_dist','is_unob','is_removed','description','hint'];
-const ROD_QUERY = `mw.bucket('rods').select(${fields.map(field => `'${field}'`).join(',')}).limit(5000):run()`;
+// `stage` is not requested: the wiki stopped providing it (see rod-stages.ts).
+const requiredFields = ['page_id','page_name','is_unob','is_removed'];
+const optionalFields = ['journal','event','source','quest','price','price_type','level','lure','luck','control','resilience','max_weight','durability','disturbance','hunt_focus','pref_disturb','line_dist','description','hint'];
 type RawRod = Record<string, unknown>;
 export type Recommendation = { group: 'Optimal grinding' | 'Miscellaneous' | 'Keeperbound'; text: string; note: string; enchants: string[] };
 export type RodAbility = { category: string; text: string; details: string[]; note: string };
 export type RodMastery = { name: string; objective: string; reward: string; note: string };
 export type Rod = {
   secondary?: import('./secondary-source').SecondarySource;
-  id: number; page: string; name: string; url: string; stage: string; region: string;
+  id: number; page: string; name: string; url: string; stage: string; stageAsOf?: string; region: string;
   source: string; quest: string; event: string; price: string; level: string;
   lure: string; luck: string; control: string; resilience: string; maxWeight: string;
   durability: string; disturbance: string; huntFocus: string; lineDistance: string;
@@ -27,7 +30,7 @@ export type Rod = {
   obtainment?: RodObtainment; questReferences?: ObtainRef[];
   purchaseAccess?: PurchaseAccess; craftingAccess?: PurchaseAccess;
 };
-export type RodDataset = { rods: Rod[]; fetchedAt: string; mode: 'api' | 'snapshot'; notice: string; secondaryData?: import('./secondary-source').SecondaryStatus };
+export type RodDataset = { rods: Rod[]; fetchedAt: string; mode: 'api' | 'snapshot'; notice: string; problem?: string; missingFields?: string[]; secondaryData?: import('./secondary-source').SecondaryStatus };
 type RecommendationSource = { revision: number; recommendations: Recommendation[]; abilities?: RodAbility[]; mastery?: RodMastery[]; masteryLevel?: string; obtainment?: RodObtainment };
 type Sources = Record<string, RecommendationSource>;
 
@@ -158,7 +161,7 @@ export function normalizeRods(raw: RawRod[], sources: Sources): Rod[] {
     const stage = value('stage');
     const rawPrice = value('price');
     const price = /^[\d,]+(?:\.\d+)?$/.test(rawPrice) ? Number(rawPrice.replace(/,/g, '')).toLocaleString('en-US', { maximumFractionDigits: 10 }) : rawPrice;
-    return attachCraftingAccess(attachPurchaseAccess({
+    return withSavedStage(attachCraftingAccess(attachPurchaseAccess({
       id: Number(rod.page_id), page: String(rod.page_name), name: value('page_name'),
       url: 'https://fischipedia.org/wiki/' + encodeURIComponent(String(rod.page_name).replace(/ /g, '_')),
       stage: stage ? stage === '0' ? 'Stage 0 / Exclusive' : `Stage ${stage}` : 'Not listed',
@@ -170,7 +173,7 @@ export function normalizeRods(raw: RawRod[], sources: Sources): Rod[] {
       description: value('description'), hint: value('hint'), unavailable: flag(rod.is_unob) || flag(rod.is_removed),
       recommendations: sources[String(rod.page_id)]?.recommendations ?? [],
       abilities: sources[String(rod.page_id)]?.abilities ?? [], mastery: sources[String(rod.page_id)]?.mastery ?? [], masteryLevel: sources[String(rod.page_id)]?.masteryLevel ?? '',
-    }, accessSnapshot.guides as AccessGuides), accessSnapshot.guides as AccessGuides);
+    } as Rod, accessSnapshot.guides as AccessGuides), accessSnapshot.guides as AccessGuides));
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 export const rodFallback: RodDataset = {
@@ -184,7 +187,7 @@ async function request(params: Record<string, string>) {
   const url = new URL(API); url.search = new URLSearchParams({ ...params, format: 'json', formatversion: '2' }).toString();
   const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(18000), headers: { 'User-Agent': 'FischFinder/1.0 (Fischipedia companion; read-only)' } });
   if (!response.ok) throw new Error('Wiki HTTP ' + response.status);
-  const payload = await response.json(); if (payload.error) throw new Error('Wiki API error'); return payload;
+  const payload = await response.json(); if (payload.error) throw wikiApiError(payload.error); return payload;
 }
 async function revisionPages(ids: number[], content: boolean): Promise<any[]> {
   const batches: number[][] = []; for (let i = 0; i < ids.length; i += 50) batches.push(ids.slice(i, i + 50));
@@ -194,8 +197,9 @@ async function revisionPages(ids: number[], content: boolean): Promise<any[]> {
     const responses = await Promise.all(batches.slice(i, i + 2).map(batch => request({ action: 'query', pageids: batch.join('|'), prop: 'revisions', rvprop: content ? 'ids|content' : 'ids', ...(content ? { rvslots: 'main' } : {}) })));
     for (const response of responses) { if (!Array.isArray(response.query?.pages)) throw new Error('Missing rod pages'); pages.push(...response.query.pages); }
   }
-  if (pages.length !== ids.length || pages.some(page => !page.revisions?.[0]?.revid)) throw new Error('Incomplete rod pages');
-  return pages;
+  const found = pages.filter(page => page.revisions?.[0]?.revid);
+  if (!tolerableGap(ids.length - found.length, ids.length)) throw new Error(`Incomplete rod pages: ${found.length} of ${ids.length}`);
+  return found;
 }
 export async function getRodDataset({ forceRefresh = false }: { forceRefresh?: boolean } = {}): Promise<RodDataset> {
   if (pending) return pending;
@@ -203,23 +207,28 @@ export async function getRodDataset({ forceRefresh = false }: { forceRefresh?: b
   lastAttempt = Date.now();
   pending = (async () => {
     try {
-      const payload = await request({ action: 'bucket', query: ROD_QUERY });
-      const raw: RawRod[] = payload.bucket;
+      const { rows, missing } = await bucketRows(request, 'rods', requiredFields, optionalFields);
+      // A page with two infoboxes is listed twice; keep its first entry.
+      const raw: RawRod[] = Array.isArray(rows) ? [...new Map([...rows].reverse().map((rod: RawRod) => [rod.page_id, rod])).values()].reverse() : rows;
       if (!Array.isArray(raw) || raw.length < (cache?.rods.length ?? snapshot.rods.length) * 0.7 || raw.length >= 5000 || raw.some(rod => !rod.page_id || !rod.page_name)) throw new Error('Incomplete rod data');
       const pages = await revisionPages(raw.map(rod => Number(rod.page_id)), false);
       const changed = pages.filter(page => sources[String(page.pageid)]?.revision !== page.revisions[0].revid || !Array.isArray(sources[String(page.pageid)]?.abilities) || !Array.isArray(sources[String(page.pageid)]?.mastery) || sources[String(page.pageid)]?.obtainment?.version!==3);
-      const updated = { ...sources };
+      const updated = { ...sources }; let unread = 0;
       if (changed.length) for (const page of await revisionPages(changed.map(page => page.pageid), true)) {
         const revision = page.revisions[0]; const content = revision.slots?.main?.content;
-        if (typeof content !== 'string') throw new Error('Missing recommendation source');
+        if (typeof content !== 'string') { unread++; continue; }
         updated[String(page.pageid)] = { revision: revision.revid, recommendations: extractRecommendations(content), ...extractRodFeatures(content), obtainment: extractRodObtainment(content) };
       }
+      if (!tolerableGap(unread, pages.length)) throw new Error(`Missing text for ${unread} rod pages`);
       sources = updated;
-      const rods = await withPurchaseAreas(normalizeRods(raw, sources), request);
-      cache = { rods, fetchedAt: new Date().toISOString(), mode: 'api', notice: '' };
+      // Skip a listed rod whose page was deleted or has not loaded yet.
+      const live = new Set(pages.map(page => Number(page.pageid)));
+      const rods = await withPurchaseAreas(normalizeRods(raw.filter(rod => live.has(Number(rod.page_id)) && sources[String(rod.page_id)]), sources), request);
+      cache = { rods, fetchedAt: new Date().toISOString(), mode: 'api', notice: '', ...(missing.length ? { missingFields: missing } : {}) };
       expires = Date.now() + DATASET_MAX_AGE; return cache;
-    } catch {
-      cache = { ...(cache ?? rodFallback), mode: 'snapshot', notice: 'Wiki refresh unavailable. Showing the last successfully retrieved rods and recommendations with their original timestamp.' };
+    } catch (error) {
+      console.warn('Rod refresh failed:', problemText(error));
+      cache = { ...(cache ?? rodFallback), mode: 'snapshot', problem: problemText(error), notice: 'Wiki refresh unavailable. Showing the last successfully retrieved rods and recommendations with their original timestamp.' };
       expires = Date.now() + 60000; return cache;
     } finally { pending = undefined; }
   })();

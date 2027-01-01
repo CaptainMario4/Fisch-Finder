@@ -13,6 +13,7 @@ test('fresh server recovers bundled and newer remote data without downgrading or
   const [a,b]=await Promise.all([module.recoverDataset('fish',old),module.recoverDataset('fish',old)]);
   assert.equal(calls,1);assert.equal(a.fetchedAt,newer.fish.fetchedAt);assert.equal(b.fetchedAt,a.fetchedAt);assert.equal(a.mode,'snapshot');
   assert.equal(await module.recoverDataset('fish',saved.fish),saved.fish);
+  const rods=module.savedDataset('rods',{...saved.rods,mode:'snapshot',fetchedAt:'2026-10-07T00:00:00Z',problem:'Wiki HTTP 403'});assert.equal(rods.problem,'Wiki HTTP 403');assert.match(rods.rods.find(rod=>rod.page==="Trident Rod").stage,/^Stage \d+/);
   const cold=await server.ssrLoadModule('/src/lib/persistent-backup.ts?offline');globalThis.fetch=async()=>{throw Error('Offline');};
   const offline=await cold.recoverDataset('fish',old);assert.equal(offline.fetchedAt,saved.fish.fetchedAt);assert.equal(offline.mode,'snapshot');
  } finally {globalThis.fetch=original;await server.close();}

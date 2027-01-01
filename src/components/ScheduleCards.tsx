@@ -1,38 +1,19 @@
-import { fetchDataset, pollDataset } from '../lib/browser-dataset-cache';
 import { useEffect, useState } from 'react';
 import type { ScheduleData } from '../lib/schedules';
+import { useSchedules } from '../lib/use-schedules';
 import { countdown, eventAt, nextHunt, seasonAt } from '../lib/schedules';
 
 const wiki = (page: string) => 'https://fischipedia.org/wiki/' + encodeURIComponent(page.replace(/ /g, '_'));
 function localTime(time: number) { return new Date(time).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); }
 function checked(time: string) { return new Date(time).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC'); }
 export default function ScheduleCards({ initialData, refreshSequence, onSeason }: { initialData: ScheduleData; refreshSequence: number; onSeason: (season: string) => void }) {
-  const [data, setData] = useState(initialData), [now, setNow] = useState<number | null>(null), [checking, setChecking] = useState(true);
+  const { data, now, checking } = useSchedules(initialData, refreshSequence);
   const [mobile, setMobile] = useState(false), [seasonOpen, setSeasonOpen] = useState(false), [eventsOpen, setEventsOpen] = useState(false);
   useEffect(() => {
     const media = window.matchMedia('(max-width: 767px)');
     const sync = () => setMobile(media.matches);
     sync(); media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
-  }, []);
-  useEffect(() => {
-    let alive = true;
-    async function refresh(force = false) {
-      if (alive) setChecking(true);
-      try {
-        const next = await fetchDataset<ScheduleData>('/api/schedules.json', { force: force, signal: AbortSignal.timeout(22000), maxAge: 15 * 60 * 1000 }, next => !!next.hunts?.length && next.seasons?.length === 4 && !!next.seasonDuration);
-        if (alive) setData(current => Date.parse(next.fetchedAt) < Date.parse(current.fetchedAt) ? { ...current, mode: next.mode } : next);
-      } catch { if (alive) setData(current => ({ ...current, mode: 'snapshot' })); }
-      finally { if (alive) setChecking(false); }
-    }
-    const stopRefresh = pollDataset('/api/schedules.json', () => refresh(), 15 * 60 * 1000, () => refresh(refreshSequence > 0));
-    return () => { alive = false; stopRefresh(); };
-  }, [refreshSequence]);
-  useEffect(() => {
-    const tick = () => setNow(Date.now()); tick();
-    const interval = window.setInterval(tick, 1000);
-    document.addEventListener('visibilitychange', tick);
-    return () => { window.clearInterval(interval); document.removeEventListener('visibilitychange', tick); };
   }, []);
   const season = now === null ? undefined : seasonAt(data, now);
   const event = now === null ? undefined : eventAt(data.events, now);

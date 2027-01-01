@@ -1,14 +1,12 @@
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import React from 'react';
-import {renderToString} from 'react-dom/server';
 import {createServer} from 'vite';
 const server=await createServer({configFile:false,server:{middlewareMode:true,hmr:false},esbuild:{jsx:'automatic'}});
 after(()=>server.close());
 const model=await server.ssrLoadModule('/src/lib/rod-quest-path.ts');
 const {rodFallback}=await server.ssrLoadModule('/src/lib/rods.ts');
-const {default:Tree}=await server.ssrLoadModule('/src/components/RodQuestTree.tsx');
+const {rodChecklist}=await server.ssrLoadModule('/src/lib/rod-checklist.ts');
 const data=JSON.parse(fs.readFileSync(new URL('../src/data/quests-snapshot.json',import.meta.url),'utf8')).data;
 const target=page=>rodFallback.rods.find(r=>r.page===page||r.name===page);
 const task=(overrides={})=>({id:'task',text:'Catch a fish',fish:[],rods:[],mutations:[],...overrides});
@@ -55,13 +53,9 @@ test('ambiguous quest aliases and incidental wiki links do not become invented p
  rod.obtainment.sections[0].steps[0].text='Requires Steady Rod with a specific enchantment.';
  assert.equal(model.pathReferencedRods(rod,[rod,other]).length,1);
 });
-test('rendered tree starts with desired rod, omits wiki cards and keeps branches lazy',()=>{
- const rod=target('Noiseform');
- const html=renderToString(React.createElement(Tree,{rod,rods:rodFallback.rods,data,request(){},loading:false,error:''})).replace(/<!--[\s\S]*?-->/g,'');
- assert.ok(html.indexOf('Desired rod')<html.indexOf('Mysterious Shadow'));
- assert.match(html,/Open Quest Helper/);assert.match(html,/Show Sunken Rod prerequisites/);
- assert.match(html,/Duskwire/);assert.match(html,/Tranquility Rod/);
- assert.ok(!html.includes('Wiki reference'));assert.ok(!html.includes('Rod Journal'));assert.ok(!html.includes('>XP<'));
- assert.ok(!html.includes('Quest and rod prerequisites for Sunken Rod'),'collapsed rod subtrees do not render');
- assert.ok(html.length<100000,'avoid expanding the entire recursive graph at once');
+test('a quest rod lists its quest with objectives, a guide link and helpful rods, and no wiki noise',()=>{
+ const {steps}=rodChecklist(target('Noiseform'),rodFallback.rods,data),quest=steps.find(s=>s.id.startsWith('quest:'));
+ assert.match(quest.title,/Mysterious Shadow/);assert.match(quest.links[0].href,/^\/quests\?quest=/);assert.equal(quest.lines.filter(l=>l.heading).length,3);
+ const offered=quest.lines.flatMap(l=>l.rods??[]).map(r=>r.page);for(const page of ['Duskwire','Tranquility Rod','Sunken Rod'])assert.ok(offered.includes(page),page);
+ assert.ok(!JSON.stringify(steps).match(/Rod Journal|"XP"/));
 });

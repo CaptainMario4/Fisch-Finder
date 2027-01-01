@@ -33,7 +33,7 @@ test('fish and rod islands retain identical hydration trees after client navigat
     const { default: Component } = await server.ssrLoadModule(`/src/components/${component}.tsx`);
     const data = await server.ssrLoadModule(`/src/lib/${lib}.ts`);
     const props = { initialData: data[fallback] };
-    if (component === 'FishDatabase') props.initialSchedules = (await server.ssrLoadModule('/src/lib/schedules.ts')).scheduleFallback;
+    props.initialSchedules = (await server.ssrLoadModule('/src/lib/schedules.ts')).scheduleFallback;
     const html = renderToString(React.createElement(Component, props));
     assert.deepEqual(navigatedTree(html), initialTree(html));
     // The disabled-JavaScript message still exists in the enclosing Astro page.

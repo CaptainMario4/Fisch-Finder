@@ -1,17 +1,16 @@
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
-import React from 'react';
-import {renderToString} from 'react-dom/server';
 import {createServer} from 'vite';
 const server=await createServer({configFile:false,server:{middlewareMode:true,hmr:false},esbuild:{jsx:'automatic'}});
 after(()=>server.close());
 const model=await server.ssrLoadModule('/src/lib/rod-purchase.ts');
 const {withPurchaseAreas}=await server.ssrLoadModule('/src/lib/rod-access-cache.ts');
 const {rodFallback}=await server.ssrLoadModule('/src/lib/rods.ts');
-const {default:Tree}=await server.ssrLoadModule('/src/components/RodQuestTree.tsx');
+const {rodChecklist}=await server.ssrLoadModule('/src/lib/rod-checklist.ts');
 const {extractRodObtainment}=await server.ssrLoadModule('/src/lib/rod-obtainment.ts');
 const target=name=>rodFallback.rods.find(r=>r.page===name);
-const render=rod=>renderToString(React.createElement(Tree,{rod,rods:rodFallback.rods,request(){},loading:false,error:''})).replace(/<!--[\s\S]*?-->/g,'');
+const plan=rod=>rodChecklist(rod,rodFallback.rods);
+const step=(rod,id)=>plan(rod).steps.find(s=>s.id.startsWith(id));
 
 test('Decayed purchase tree separates rod cost from mask access cost and current bestiary prerequisite',()=>{
  const rod=target('Decayed Rod');const path=model.purchasePath(rod);
@@ -20,17 +19,15 @@ test('Decayed purchase tree separates rod cost from mask access cost and current
  const text=JSON.stringify(rod.purchaseAccess);
  assert.match(text,/Gas Mask/);assert.match(text,/C\$ 75,000/);assert.match(text,/50%/);
  assert.ok(!text.includes('Gather all 5 workers'),'retired countdown quest is not an entrance requirement');
- const html=render(rod);
- assert.ok(html.indexOf('Desired rod')<html.indexOf('Purchase location'));
- assert.ok(html.indexOf('Purchase location')<html.indexOf('Area access &amp; preparation'));
- assert.ok(html.indexOf('Area access &amp; preparation')<html.indexOf('Access equipment'));
- assert.match(html,/Lost_Jungle#Toxic_Grove/);assert.match(html,/Gas_Mask/);
+ const {steps}=plan(rod),access=step(rod,'access');
+ assert.ok(steps.indexOf(access)<steps.length-1,'getting there comes before paying');assert.equal(steps.at(-1).title,'Buy it for C$ 2,000');
+ assert.ok(access.lines.some(l=>l.heading==='Gas Mask'));assert.match(access.links[0].href,/Lost_Jungle#Toxic_Grove/);
 });
 test('purchase locations, NPC instructions, coordinates, availability and alternative buying routes stay visible',()=>{
  const rod={...target('Steady Rod'),obtainment:extractRodObtainment('== Obtainment ==\nPurchase from [[Shopkeeper]] in [[Roslit Bay]] for {{C$|7,000}} at {{Coordinates|1|2|3}}.'),unavailable:true};
- const html=render(rod);assert.match(html,/Shopkeeper/);assert.match(html,/1, 2, 3/);assert.match(html,/purchase route may be historical/);
+ const finish=step(rod,'finish');assert.match(finish.sub,/Shopkeeper/);assert.match(finish.sub,/1, 2, 3/);assert.match(finish.warning,/unavailable/);
  const craft={...rod,source:'Crafting',hint:'Craft it.',obtainment:extractRodObtainment('== Obtainment ==\n=== Crafting ===\nUse a crafting station.\n=== Purchasing ===\nAlternatively buy from [[Shopkeeper]].')};
- assert.ok(model.purchasePath(craft).alternative);assert.match(render(craft),/Purchase option/);
+ assert.ok(model.purchasePath(craft).alternative);assert.match(plan(craft).alternatives[0].title,/buying/);
  assert.equal(model.purchasePath({...rod,source:'Quest',hint:'Complete a quest.',obtainment:undefined}),undefined);
 });
 test('area parser scopes redirected siblings, drops history and fishing conditions, and retains complete access lists',()=>{
@@ -49,10 +46,10 @@ test('root access headings are read without using fishing subsections with the s
 });
 test('undocumented and secondary routes remain honest and keep the original source',()=>{
  const rod={...target('Steady Rod'),region:'New Unknown Area',purchaseAccess:undefined};
- assert.match(render(rod),/Access requirements not documented/);
+ assert.equal(step(rod,'access'),undefined,'no invented entrance steps');
  const secondary={...rod,url:'https://fisch.fandom.com/wiki/Test_Rod',secondary:{source:'fandom'}};
  assert.equal(model.attachPurchaseAccess(secondary,{'new unknown area':{steps:[]}}),secondary);
- assert.match(render(secondary),/Fisch Fandom purchase instructions/);
+ assert.ok(plan(secondary).steps.length);
 });
 test('unique areas and equipment are batch cached; changed sources replace old conditions and failures retain the last guide',async()=>{
  const rod={...target('Steady Rod'),page:'Cache Rod',region:'Cache Cave',purchaseAccess:undefined};

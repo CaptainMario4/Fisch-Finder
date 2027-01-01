@@ -1,27 +1,14 @@
-.rod-database .rod-table{min-width:740px;table-layout:fixed}
-.rod-database .rod-table th{white-space:normal;overflow-wrap:anywhere}
-.rod-database .rod-table :is(th,td){min-width:0;max-width:none}
-.rod-database .rod-table :is(th,td):nth-child(1){width:23%}
-.rod-database .rod-table :is(th,td):nth-child(2){width:12%}
-.rod-database .rod-table :is(th,td):nth-child(3){width:10%}
-.rod-database .rod-table :is(th,td):nth-child(4){width:10%}
-.rod-database .rod-table :is(th,td):nth-child(5){width:20%}
-.rod-database .rod-table :is(th,td):nth-child(6){width:25%}
-.rod-database .fish-sort select{width:170px}
 .rod-advice-note{font-size:.78rem;color:var(--color-mute);line-height:1.6;overflow-wrap:anywhere}
 .rod-enchant-groups{display:grid;gap:18px;margin-top:16px}
 .rod-enchant-groups h4,.rod-description h4{font-size:.8rem;font-weight:650;color:var(--color-ink-soft);margin-bottom:6px}
 .rod-enchant-groups ul{padding-left:18px;list-style:disc;display:grid;gap:12px;font-size:.82rem;line-height:1.6;color:var(--color-ink);overflow-wrap:anywhere}
 .rod-source-link{display:inline-block;margin-top:14px;font-size:.8rem;font-weight:600;color:var(--color-accent);overflow-wrap:anywhere}
 .rod-description{margin-top:18px;font-size:.82rem;line-height:1.6;color:var(--color-ink-soft);overflow-wrap:anywhere}
-.rod-card-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;font-size:.82rem;color:var(--color-mute)}
-.rod-card-stats strong{color:var(--color-ink);font-weight:600;overflow-wrap:anywhere}
 .rod-abilities{margin-top:24px;min-width:0}.rod-abilities .rod-enchant-groups ul ul{margin-top:8px;gap:6px}.rod-abilities :is(p,li,h4,summary,a){overflow-wrap:anywhere}
 .rod-mastery{margin-top:18px;border:1px solid var(--color-rule);border-radius:var(--radius-md);padding:12px;min-width:0;font-size:.82rem;line-height:1.6}.rod-mastery summary{cursor:pointer;font-weight:600;color:var(--color-accent);min-height:32px}.rod-mastery p+p{margin-top:8px}.rod-mastery ul{list-style:disc;padding-left:18px;display:grid;gap:6px;margin-top:8px}
 .rod-popup-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-top:10px}.rod-popup-actions :is(a,button){min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border:1px solid var(--color-accent);border-radius:var(--radius-md);overflow-wrap:anywhere}.rod-popup-actions button{background:var(--color-accent);color:var(--color-paper)}.rod-retry{display:block;color:var(--color-accent);font-weight:600;min-height:44px;padding:8px 0}
 .quest-rod-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(680px,calc(100% - 40px));height:min(840px,90dvh);max-width:none;max-height:none;border:1px solid var(--color-rule);border-radius:var(--radius-lg);background:var(--color-paper);color:var(--color-ink);overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.45)}.quest-rod-dialog::backdrop{background:rgba(0,0,0,.55)}.quest-rod-dialog[open]{display:flex;flex-direction:column}.quest-rod-dialog .fish-detail{display:flex;flex-direction:column;min-width:0;min-height:0;width:100%;height:100%;border:0;border-radius:0}.quest-rod-dialog .fish-detail-body{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}.quest-rod-dialog :is(.fish-detail-heading,.fish-detail-status,.fish-detail-footer){flex:none}.quest-rod-dialog .fish-close{min-width:44px;width:44px;min-height:44px}.quest-rod-dialog :is(button,a,summary):focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
 @media(max-width:767px){
-  .rod-database .fish-sort select{width:170px;max-width:100%}
   .rod-enchant-groups h4,.rod-description h4{font-size:.94rem}
   .rod-enchant-groups ul,.rod-description{font-size:.94rem}
   .rod-advice-note{font-size:.88rem}
@@ -30,4 +17,75 @@
   .quest-rod-dialog{inset:0;margin:0;width:100%;height:100%;height:100dvh;border:0;border-radius:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
   .rod-popup-actions{align-items:stretch}.rod-popup-actions :is(a,button){flex:1;min-width:0;text-align:center;font-size:.85rem}
 }
-@media(max-width:359px){.rod-database .fish-sort select{width:150px}}
+
+/* Rod Finder: list beside a step-by-step guide */
+.rod-finder{font-family:Figtree,system-ui,sans-serif;font-size:1rem;line-height:1.5;color:var(--color-ink)}
+.rod-finder :is(button,input,select){font:inherit}
+.rod-finder :is(button,summary){cursor:pointer}
+.rod-finder :is(button,a,input,select,summary):focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+.rod-finder h1,.rod-finder :is(h2,h3,h4){font-family:inherit;line-height:1.15;overflow-wrap:anywhere}
+.rod-timers{display:flex;flex-wrap:wrap;gap:4px 24px;max-width:var(--container-6xl);margin:0 auto;padding:10px var(--spacing-lg);border-bottom:1px solid var(--color-rule);font-size:.875rem;color:var(--color-ink-soft)}
+.rod-timers li{white-space:nowrap}.rod-timers strong{color:var(--color-accent);font-variant-numeric:tabular-nums}.rod-timers .rod-timer-season{color:var(--color-ink)}
+.rod-finder-body{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);align-items:start;gap:32px;max-width:var(--container-6xl);margin:0 auto;padding:28px var(--spacing-lg) 48px}
+.rod-list-column{display:flex;flex-direction:column;gap:14px;min-width:0;scroll-margin-top:16px}
+.rod-list-column>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.rod-list-column h1{font-size:2rem;font-weight:800;letter-spacing:-.02em}.rod-list-column>header p{font-size:.875rem;color:var(--color-mute)}
+.rod-search,.rod-selects label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:.875rem;font-weight:600;color:var(--color-ink-soft)}
+.rod-finder :is(.rod-search input,.rod-selects select){width:100%;min-width:0;height:46px;padding:0 12px;border:1px solid var(--color-rule);border-radius:10px;background:var(--color-paper-warm);color:var(--color-ink);font-size:1rem;font-weight:400}
+.rod-search input::placeholder{color:var(--color-mute)}
+.rod-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rod-method-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rod-method-chips button{min-height:44px;padding:0 13px;border:1px solid var(--color-rule);border-radius:22px;font-size:.94rem;font-weight:600;color:var(--color-ink-soft)}
+.rod-method-chips button[aria-pressed=true]{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-paper)}
+.rod-finder .rod-more-filters>summary,.rod-finder .rod-guide-more>summary{padding:10px 0;font-size:.94rem;font-weight:600;color:var(--color-accent)}
+.rod-more-filters p{font-size:.875rem;color:var(--color-mute);margin-bottom:10px}
+.rod-list{border-top:1px solid var(--color-rule)}.rod-list li{border-bottom:1px solid var(--color-rule)}
+.rod-list button{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px;text-align:left}
+.rod-list button:is(:hover,[aria-current=true]){background:var(--color-selection)}
+.rod-stage-tile{flex:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--color-rule);border-radius:10px;background:var(--color-paper-warm);font-size:1.2rem;font-weight:800;color:var(--color-accent)}
+.rod-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font-size:.875rem;line-height:1.35;color:var(--color-mute);overflow-wrap:anywhere}
+.rod-row-name{font-size:1.06rem;font-weight:700;line-height:1.25;color:var(--color-ink)}.rod-row-flag{color:var(--color-warning)}
+.rod-row-side{flex:none;max-width:38%;display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:.875rem;font-weight:600;color:var(--color-ink-soft)}.rod-row-side strong{color:var(--color-accent)}
+.rod-list-empty{padding:20px 0;color:var(--color-ink-soft)}.rod-list-empty h2{font-size:1.2rem;font-weight:700;color:var(--color-ink)}
+.rod-finder :is(.rod-list-empty button,.rod-step-rod,.rod-guide-back){min-height:44px;margin:4px 0;padding:6px 14px;border:1px solid var(--color-accent);border-radius:10px;font-size:.94rem;font-weight:600;color:var(--color-accent);text-align:left}
+.rod-finder :is(.rod-list-empty button,.rod-step-rod,.rod-guide-back):hover{background:var(--color-accent-soft)}
+.rod-pages{display:flex;align-items:center;justify-content:space-between;font-size:.94rem;color:var(--color-ink-soft)}.rod-pages button{width:48px;height:44px;border:1px solid var(--color-rule);border-radius:10px}.rod-pages button:disabled{opacity:.4;cursor:default}
+.rod-list-source{font-size:.875rem;color:var(--color-mute)}
+.rod-detail-column{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;min-width:0;border:1px solid var(--color-rule);border-radius:18px;background:var(--color-paper-warm)}
+.rod-guide{display:flex;flex-direction:column;gap:26px;padding:clamp(18px,3vw,36px)}.rod-guide-back{align-self:flex-start}
+.rod-guide>header{display:flex;flex-direction:column;gap:10px}.rod-guide h2{font-size:clamp(2.1rem,3.4vw,3rem);font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.rod-guide-quote{max-width:62ch;font-size:1.06rem;color:var(--color-ink-soft)}.rod-guide-facts{font-size:.94rem;color:var(--color-mute)}.rod-guide-facts strong{color:var(--color-ink)}
+.rod-guide a{color:var(--color-accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}.rod-guide a:hover{color:var(--color-accent-hover)}
+.rod-guide-unavailable,.rod-step-warning{align-self:flex-start;padding:4px 10px;border-radius:6px;background:var(--color-warning-soft);color:var(--color-warning);font-size:.9rem}
+.rod-guide-stats{display:flex;flex-wrap:wrap;gap:1px;overflow:hidden;border:1px solid var(--color-rule);border-radius:12px;background:var(--color-rule)}
+.rod-guide-stats div{flex:1 1 110px;display:flex;flex-direction:column-reverse;gap:2px;padding:12px 14px;background:var(--color-paper)}.rod-guide-stats dt{font-size:.875rem;color:var(--color-mute)}.rod-guide-stats dd{font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rod-guide h3{font-size:1.25rem;font-weight:700}.rod-checklist{display:flex;flex-direction:column;gap:16px}
+.rod-checklist-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;min-height:44px}.rod-checklist-heading h3{font-size:1.5rem}.rod-checklist-heading button{min-height:44px;font-size:.94rem;font-weight:600;color:var(--color-accent)}
+.rod-checklist-progress p{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:.94rem}.rod-checklist-progress span{color:var(--color-mute)}
+.rod-checklist-progress>div,.rod-checklist-progress>div>div{height:8px;border-radius:4px;background:var(--color-rule);overflow:hidden}.rod-checklist-progress>div>div{background:var(--color-accent)}
+.rod-checklist h4{margin-bottom:4px;font-size:.94rem;font-weight:600;color:var(--color-mute)}
+.rod-step{padding:6px 0;border-top:1px solid var(--color-rule)}
+.rod-step>label{display:flex;align-items:flex-start;gap:14px;min-height:44px;padding:8px 0;cursor:pointer}.rod-step input{flex:none;appearance:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--color-mute);border-radius:7px;background:var(--color-paper)}
+.rod-step input:checked{border-color:var(--color-accent);background:var(--color-accent)}
+.rod-step input:checked::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid var(--color-paper);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+@media(forced-colors:active){.rod-step input{appearance:auto}}
+.rod-step>label>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rod-step-title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:1.06rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.rod-step-title em{padding:1px 9px;border-radius:6px;background:var(--color-warning-soft);color:var(--color-warning);font-size:.875rem;font-style:normal}
+.rod-step-sub{font-size:.94rem;line-height:1.45;color:var(--color-mute);overflow-wrap:anywhere}
+.rod-step-done .rod-step-title>span{text-decoration:line-through;color:var(--color-mute)}
+.rod-step>.rod-step-warning{width:fit-content;margin:0 0 6px 38px}
+.rod-step-more{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 22px;padding-left:38px;font-size:.94rem}.rod-step-more>a{padding:8px 0}.rod-step-more summary{padding:8px 0;font-weight:600;color:var(--color-accent)}
+.rod-step-more details[open]{flex-basis:100%}
+.rod-guide :is(.rod-step-more,.rod-guide-more) ul{display:grid;gap:6px;max-width:68ch;margin-bottom:10px;padding-left:20px;list-style:disc;font-size:.94rem;color:var(--color-ink-soft);overflow-wrap:anywhere}
+.rod-line-headed{margin-top:6px}.rod-line-headed>strong{display:block;color:var(--color-ink)}.rod-line-rods{display:flex;flex-wrap:wrap;gap:0 8px}
+.rod-guide-note{font-size:.94rem;color:var(--color-mute)}.rod-guide-more{border-top:1px solid var(--color-rule)}.rod-guide-more h4{margin:10px 0 6px}
+.rod-guide-more dl{display:grid;gap:8px;padding-bottom:10px;font-size:.94rem}.rod-guide-more dl div{display:grid;grid-template-columns:150px minmax(0,1fr)}.rod-guide-more dt{color:var(--color-mute)}
+.rod-guide .rod-abilities{margin-top:0}.rod-guide .rod-enchant-groups h4{font-size:.94rem}.rod-guide .rod-enchant-groups ul{font-size:1rem;color:var(--color-ink-soft)}.rod-guide :is(.rod-advice-note,.rod-source-link,.rod-mastery){font-size:.9rem}
+.rod-detail-dialog{width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:var(--color-paper);color:var(--color-ink);overflow-y:auto}
+.rod-dialog-close{position:sticky;top:0;z-index:1;display:block;width:100%;min-height:52px;padding:0 18px;border-bottom:1px solid var(--color-rule);background:var(--color-paper);font-weight:600;color:var(--color-accent);text-align:left}
+@media(max-width:1023px){
+  .rod-finder-body{grid-template-columns:minmax(0,1fr);padding:20px 16px 32px}.rod-detail-column{display:none}
+  .rod-timers{padding:8px 16px}.rod-guide h2{font-size:2.1rem}
+}
+@media(max-width:639px){.rod-method-chips{gap:5px}.rod-method-chips button{padding:0 9px;font-size:.875rem}.rod-timers li:nth-child(n+3){display:none}.rod-guide-stats div{flex-basis:30%}.rod-guide-more dl div{grid-template-columns:120px minmax(0,1fr)}}
+.rod-list-column .fish-filter-chips{margin:0}

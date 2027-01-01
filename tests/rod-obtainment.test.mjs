@@ -74,18 +74,18 @@ test('requirements expose metadata and prerequisite rods without conflating muta
  assert.ok(nodes.every(n=>n.title!=='Target Rod'));
  assert.ok(nodes.every(n=>n.title!=='Target Display Name'),'a wiki alias for the selected rod must not become its own prerequisite');
 });
-test('viewer guards cycles, preserves unknown and unavailable warnings, and renders semantic links',async()=>{
+test('guide opens prerequisite rods on request, keeps unavailable warnings, and renders semantic links',async()=>{
  const server=await createServer({configFile:false,server:{middlewareMode:true,hmr:false},esbuild:{jsx:'automatic'}});
  try{
-  const {default:Viewer}=await server.ssrLoadModule('/src/components/RodObtainmentViewer.tsx');
-  const a={...base,questReferences:mod.rodQuestReferences('[[Unlock Quest]]'),obtainment:mod.extractRodObtainment('== Obtainment ==\nUse {{Rod|Other Rod}}.')};
-  const b={...base,page:'Other Rod',name:'Other Rod',unavailable:true,obtainment:mod.extractRodObtainment('== Obtainment ==\nUse {{Rod|Target Rod}}.')};
-  const html=renderToString(React.createElement(Viewer,{rod:a,rods:[a,b],select(){},loading:false}));
-  assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Show Other Rod prerequisites/);assert.match(html,/Limited or marked unavailable/);
-  assert.ok(!html.includes('Referenced requirements for Other Rod'),'collapsed branches render lazily');
-  assert.match(html,/Open Quest Helper/);assert.match(html,/quest=Unlock\+Quest/);
-  assert.ok(html.length<30000,'cyclic dependencies must terminate');
-  const empty=renderToString(React.createElement(Viewer,{rods:[a],select(){},loading:false}));
-  assert.match(empty,/Select your next rod/);
+  const {default:Guide}=await server.ssrLoadModule('/src/components/RodGuide.tsx');
+  const a={...base,recommendations:[],obtainment:mod.extractRodObtainment('== Obtainment ==\nUse {{Rod|Other Rod}}.')};
+  const b={...base,recommendations:[],page:'Other Rod',name:'Other Rod',unavailable:true,obtainment:mod.extractRodObtainment('== Obtainment ==\nUse {{Rod|Target Rod}}.')};
+  const render=rod=>renderToString(React.createElement(Guide,{rod,rods:[a,b],questError:'',progress:{},storageAvailable:true,toggle(){},clear(){},openRod(){}})).replace(/<!--[\s\S]*?-->/g,'');
+  const html=render({...a,questReferences:undefined,quest:''});
+  assert.match(html,/<button[^>]*>Other Rod \(unavailable\) →/);assert.match(html,/How to get it/);assert.ok(html.length<30000,'cyclic dependencies must terminate');
+  assert.match(render(b),/Marked unavailable on the wiki/);
+  assert.match(render({...a,questReferences:mod.rodQuestReferences('[[Unlock Quest]]')}),/href="\/quests\?quest=Unlock\+Quest/);
+  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+  for(const [,id] of html.matchAll(/for="([^"]+)"/g))assert.ok(ids.includes(id),'every checkbox is labelled');
  }finally{await server.close();}
 });

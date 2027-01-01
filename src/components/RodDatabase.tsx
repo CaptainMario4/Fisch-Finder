@@ -4,39 +4,51 @@ import { replaceFinderUrl, listenForFinderHistory } from '../lib/finder-history'
 import { fetchDataset, pollDataset } from '../lib/browser-dataset-cache';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Rod, RodDataset } from '../lib/rods';
-import RodDetails from './RodDetails';
-import { stageDate } from '../lib/rod-stages';
-import RodObtainmentViewer from './RodObtainmentViewer';
+import type { ScheduleData } from '../lib/schedules';
+import { progressKey, rodChecklist, rodMethod, rodMethods } from '../lib/rod-checklist';
+import { useRodProgress } from '../lib/use-rod-progress';
+import { useRodQuests } from '../lib/use-rod-quests';
+import RodGuide from './RodGuide';
+import ScheduleStrip from './ScheduleStrip';
 import '../styles/fish-database.css';
 import '../styles/rod-database.css';
 
-type Filters = { stage: string; region: string; source: string; enchant: string; status: string };
-const defaults: Filters = { stage: '', region: '', source: '', enchant: '', status: '' };
-const labels: Record<keyof Filters, string> = { stage: 'Stage', region: 'Journal / region', source: 'Obtainment', enchant: 'Enchantment', status: 'Availability' };
+type Filters = { how: string; stage: string; region: string; source: string; enchant: string; status: string };
+const defaults: Filters = { how: '', stage: '', region: '', source: '', enchant: '', status: '' };
+const labels: Record<keyof Filters, string> = { how: 'How', stage: 'Stage', region: 'Region', source: 'Exact method', enchant: 'Enchant', status: 'Availability' };
 const keys = Object.keys(defaults) as (keyof Filters)[];
+const extraKeys = ['region', 'source', 'enchant', 'status'] as const;
+const sorts = { 'stage-desc': 'Highest stage', 'stage-asc': 'Lowest stage', 'level-asc': 'Lowest level', 'lure-desc': 'Highest lure', 'luck-desc': 'Highest luck', 'name-asc': 'Name A–Z', 'name-desc': 'Name Z–A' };
+type Sort = keyof typeof sorts;
+const defaultSort: Sort = 'stage-desc';
 const searchText = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-const listed = (value: string) => value || 'Not listed';
 const names = (rod: Rod) => [...new Set(rod.recommendations.flatMap(advice => advice.enchants))];
-const stageNumber = (rod: Rod) => Number(rod.stage.match(/\d+/)?.[0] ?? 999);
+const stageNumber = (rod: Rod) => rod.stage.match(/\d+/)?.[0];
 const numeric = (value: string) => /inf|∞/i.test(value) ? Infinity : Number(value.replace(/[^\d.+-]/g, '')) || 0;
+const levelNumber = (rod: Rod) => /\d/.test(rod.level) ? numeric(rod.level) : Infinity;
+const descending = (a: number, b: number) => a === b ? 0 : b - a;
+// Unlisted stages and levels sort last whichever way the list runs.
+const order: Record<Sort, (a: Rod, b: Rod) => number> = {
+  'stage-desc': (a, b) => Number(stageNumber(b) ?? -1) - Number(stageNumber(a) ?? -1),
+  'stage-asc': (a, b) => Number(stageNumber(a) ?? 999) - Number(stageNumber(b) ?? 999),
+  'level-asc': (a, b) => descending(levelNumber(b), levelNumber(a)),
+  'lure-desc': (a, b) => descending(numeric(a.lure), numeric(b.lure)),
+  'luck-desc': (a, b) => descending(numeric(a.luck), numeric(b.luck)),
+  'name-asc': () => 0, 'name-desc': (a, b) => b.name.localeCompare(a.name),
+};
+const searchFields = (rod: Rod) => [rod.name, rod.region, rod.source, rod.stage, rod.event, ...names(rod), ...(rod.obtainment?.recipes?.flatMap(recipe => recipe.ingredients.flatMap(item => [item.name, item.attributes])) ?? [])];
 const pageSize = 25;
-function timestamp(value: string) { const date = new Date(value); return Number.isNaN(date.getTime()) ? 'Not recorded' : date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC'); }
-function SearchIcon() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.3"/><path d="m16.2 16.2 4.3 4.3"/></svg>; }
+function timestamp(value: string) { const date = new Date(value); return Number.isNaN(date.getTime()) ? 'Not recorded' : date.toISOString().replace('T', ' ').replace(/:\d{2}\.\d{3}Z$/, ' UTC'); }
 
-function EnchantSummary({ rod }: { rod: Rod }) {
-  const enchants = names(rod);
-  return enchants.length ? <>{enchants.slice(0, 4).join(', ')}{enchants.length > 4 && <span className="fish-row-note">+{enchants.length - 4} more in details</span>}</> : <>No recommendation listed</>;
-}
-
-export default function RodDatabase({ initialData }: { initialData: RodDataset }) {
+export default function RodDatabase({ initialData, initialSchedules }: { initialData: RodDataset; initialSchedules: ScheduleData }) {
   const [data, setData] = useState(initialData), [loading, setLoading] = useState(true), [error, setError] = useState('');
   const [query, setQuery] = useState(''), [filters, setFilters] = useState<Filters>({ ...defaults });
-  const [selectedPage, setSelectedPage] = useState(''), [page, setPage] = useState(1), [sort, setSort] = useState('name-asc'), [urlReady, setUrlReady] = useState(false);
-  const [recipePage, setRecipePage] = useState('');
-  const [mobile, setMobile] = useState(false), [filtersOpen, setFiltersOpen] = useState(false);
-  const detailDialog = useRef<HTMLDialogElement>(null), detailTrigger = useRef<HTMLElement | null>(null), filterToggle = useRef<HTMLButtonElement>(null);
+  const [selectedPage, setSelectedPage] = useState(''), [trail, setTrail] = useState<string[]>([]), [page, setPage] = useState(1), [sort, setSort] = useState<Sort>(defaultSort), [urlReady, setUrlReady] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const detailDialog = useRef<HTMLDialogElement>(null), detailColumn = useRef<HTMLDivElement>(null), detailTrigger = useRef<HTMLElement | null>(null), list = useRef<HTMLDivElement>(null);
   const refreshController = useRef<AbortController | null>(null);
-  useEffect(() => { const media = window.matchMedia('(max-width: 767px)'); const sync = () => setMobile(media.matches); sync(); media.addEventListener('change', sync); return () => media.removeEventListener('change', sync); }, []);
+  const rodProgress = useRodProgress(), { data: quests, error: questError, request: requestQuests } = useRodQuests();
+  useEffect(() => { const media = window.matchMedia('(max-width: 1023px)'); const sync = () => setMobile(media.matches); sync(); media.addEventListener('change', sync); return () => media.removeEventListener('change', sync); }, []);
   async function refresh(force = false) {
     refreshController.current?.abort(); const controller = new AbortController(); refreshController.current = controller;
     const timeout = window.setTimeout(() => controller.abort(), 45000);
@@ -52,8 +64,9 @@ export default function RodDatabase({ initialData }: { initialData: RodDataset }
   useEffect(() => {
     const readUrl = () => {
       const params = new URLSearchParams(window.location.search), restored = { ...defaults };
-      setQuery(params.get('q') || ''); setSelectedPage(params.get('rod') || ''); setRecipePage(params.get('obtain') || params.get('rod') || '');
-      setSort(['name-asc','name-desc','stage-asc','lure-desc','luck-desc'].includes(params.get('sort') ?? '') ? params.get('sort')! : 'name-asc');
+      // Older links used "obtain" for the rod open in the separate flow chart.
+      setQuery(params.get('q') || ''); setSelectedPage(params.get('rod') || params.get('obtain') || ''); setTrail([]);
+      setSort(Object.hasOwn(sorts, params.get('sort') ?? '') ? params.get('sort') as Sort : defaultSort);
       const requestedPage = Number(params.get('page')); setPage(Number.isFinite(requestedPage) ? Math.max(1, Math.floor(requestedPage)) : 1);
       keys.forEach(key => restored[key] = params.get(key) ?? ''); setFilters(restored); setUrlReady(true);
     };
@@ -64,57 +77,71 @@ export default function RodDatabase({ initialData }: { initialData: RodDataset }
   useEffect(() => {
     if (!urlReady) return; const params = new URLSearchParams();
     if (query) params.set('q', query); keys.forEach(key => { if (filters[key]) params.set(key, filters[key]); });
-    if (selectedPage) params.set('rod', selectedPage); if (recipePage) params.set('obtain', recipePage); if (sort !== 'name-asc') params.set('sort', sort); if (page > 1) params.set('page', String(page));
+    if (selectedPage) params.set('rod', selectedPage); if (sort !== defaultSort) params.set('sort', sort); if (page > 1) params.set('page', String(page));
     replaceFinderUrl(`${window.location.pathname}${params.size ? '?' + params.toString() : ''}`);
-  }, [query, filters, selectedPage, recipePage, sort, page, urlReady]);
+  }, [query, filters, selectedPage, sort, page, urlReady]);
   const options = useMemo(() => {
-    const values = (key: 'stage' | 'region' | 'source') => [...new Set(data.rods.map(rod => rod[key]).filter(Boolean))].sort((a,b) => key === 'stage' ? Number(a.match(/\d+/)?.[0] ?? 999) - Number(b.match(/\d+/)?.[0] ?? 999) : a.localeCompare(b));
-    return { stage: values('stage'), region: values('region'), source: values('source'), enchant: [...new Set(data.rods.flatMap(names))].sort((a,b) => a.localeCompare(b)) };
+    const values = (key: 'stage' | 'region' | 'source') => [...new Set(data.rods.map(rod => rod[key]).filter(Boolean))].sort((a, b) => key === 'stage' ? Number(a.match(/\d+/)?.[0] ?? 999) - Number(b.match(/\d+/)?.[0] ?? 999) : a.localeCompare(b));
+    return { stage: values('stage'), region: values('region'), source: values('source'), enchant: [...new Set(data.rods.flatMap(names))].sort((a, b) => a.localeCompare(b)), status: [] as string[] };
   }, [data.rods]);
   const results = useMemo(() => data.rods.filter(rod => {
     const needle = searchText(query);
-    if (needle && ![rod.name,rod.region,rod.source,rod.stage,...names(rod)].some(value => searchText(value).includes(needle))) return false;
-    for (const key of ['stage','region','source'] as const) if (filters[key] && filters[key] !== rod[key]) return false;
+    if (needle && !searchFields(rod).some(value => searchText(value).includes(needle))) return false;
+    if (filters.how && rodMethod(rod) !== filters.how) return false;
+    for (const key of ['stage', 'region', 'source'] as const) if (filters[key] && filters[key] !== rod[key]) return false;
     if (filters.enchant === '__none__' ? rod.recommendations.length > 0 : filters.enchant && !names(rod).includes(filters.enchant)) return false;
     return !(filters.status === 'available' && rod.unavailable || filters.status === 'unavailable' && !rod.unavailable);
-  }).sort((a,b) => (sort === 'name-desc' ? b.name.localeCompare(a.name) : sort === 'stage-asc' ? stageNumber(a) - stageNumber(b) : sort === 'lure-desc' ? numeric(b.lure) - numeric(a.lure) : sort === 'luck-desc' ? numeric(b.luck) - numeric(a.luck) : 0) || a.name.localeCompare(b.name)), [data.rods,query,filters,sort]);
+  }).sort((a, b) => order[sort](a, b) || (sort.startsWith('name') ? 0 : Number(a.unavailable) - Number(b.unavailable)) || a.name.localeCompare(b.name)), [data.rods, query, filters, sort]);
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize)), currentPage = Math.min(page, pageCount);
-  const visible = results.slice((currentPage - 1) * pageSize, currentPage * pageSize), selected = data.rods.find(rod => rod.page === selectedPage);
-  const activeFilters = keys.filter(key => filters[key]).length;
+  const visible = results.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  // Wide screens always show a guide beside the list; until one is picked, the first result.
+  const chosen = data.rods.find(rod => rod.page === selectedPage), selected = chosen ?? (mobile || selectedPage ? undefined : visible[0]);
+  const activeExtras = extraKeys.filter(key => filters[key]).length;
+  const dialogOpen = mobile && !!chosen;
+  useEffect(() => { if (urlReady && selected) requestQuests(); }, [urlReady, selected?.page, requestQuests]);
   useEffect(() => {
-    const dialog = detailDialog.current; if (!mobile || !selected || !dialog) return;
+    const dialog = detailDialog.current; if (!dialogOpen || !dialog) return;
     const scrollY = window.scrollY, body = document.body;
     const saved = { position: body.style.position, top: body.style.top, width: body.style.width, overflow: body.style.overflow };
     dialog.showModal(); Object.assign(body.style, { position: 'fixed', top: `-${scrollY}px`, width: '100%', overflow: 'hidden' });
-    return () => { dialog.close(); Object.assign(body.style, saved); window.scrollTo(0,scrollY); detailTrigger.current?.focus({ preventScroll: true }); };
-  }, [mobile,selected?.page]);
-  function updateFilter(key: keyof Filters, value: string) { setFilters(current => ({ ...current,[key]:value })); setPage(1); }
+    return () => { dialog.close(); Object.assign(body.style, saved); window.scrollTo(0, scrollY); detailTrigger.current?.focus({ preventScroll: true }); };
+  }, [dialogOpen]);
+  useEffect(() => { detailDialog.current?.scrollTo(0, 0); detailColumn.current?.scrollTo(0, 0); }, [selected?.page]);
+  function updateFilter(key: keyof Filters, value: string) { setFilters(current => ({ ...current, [key]: value })); setPage(1); }
   function clearFilters() { setQuery(''); setFilters({ ...defaults }); setPage(1); }
-  function choose(rod: Rod, trigger: HTMLElement) { detailTrigger.current = trigger; setSelectedPage(rod.page); setRecipePage(rod.page); if (!mobile && window.innerWidth < 1100) window.setTimeout(() => document.getElementById('rod-detail')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }),0); }
-  function showObtainment() {
-    if (!selected) return; setRecipePage(selected.page); if (mobile) setSelectedPage('');
-    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-      const viewer = document.getElementById('rod-obtainment-viewer');
-      viewer?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      viewer?.focus({ preventScroll: true });
-    }));
-  }
+  function choose(rod: Rod, trigger: HTMLElement) { detailTrigger.current = trigger; setSelectedPage(rod.page); setTrail([]); }
+  function openRod(next: string) { if (!selected || next === selected.page) return; setTrail(current => [...current, selected.page]); setSelectedPage(next); }
+  function closeDetail() { setSelectedPage(''); setTrail([]); }
+  function turnPage(next: number) { setPage(next); list.current?.scrollIntoView({ block: 'start' }); }
+  const previous = data.rods.find(rod => rod.page === trail.at(-1));
+  const back = previous && { name: previous.name, go: () => { setSelectedPage(previous.page); setTrail(current => current.slice(0, -1)); } };
   const filterValue = (key: keyof Filters) => filters[key] === '__none__' ? 'No recommendation listed' : key === 'status' ? filters[key] === 'available' ? 'Available' : 'Unavailable' : filters[key];
-  return <section className="fish-database rod-database" aria-label="Searchable rod database">
-    <header className="fish-page-heading flex flex-wrap items-start justify-between gap-lg mb-lg"><div><p className="text-accent text-xs font-semibold uppercase tracking-wide mb-xs">Fischipedia data, easier to read</p><h1 className="text-3xl font-semibold tracking-tight">Rod Finder</h1><p className="text-mute mt-xs">Find your next rod. Compare stats and preferred enchants.</p></div><div className="fish-source-summary"><span className={`fish-data-badge ${data.mode === 'snapshot' || error ? 'fish-data-badge-snapshot' : ''}`}>{loading ? 'Checking wiki data…' : error || data.mode === 'snapshot' ? 'Saved wiki snapshot' : 'Wiki API data'}</span><p>Source checked: {timestamp(data.fetchedAt)}</p><DatasetRefreshButton endpoint="/api/rods.json?schema=8" loading={loading} onRefresh={()=>void refresh(true)} /></div></header>
-    {(error || !loading && data.notice) && <p className="fish-data-notice" role="status">{error || data.notice}</p>}
-    <div className="fish-controls"><div className="fish-search-bar" id="rod-search-controls"><label className="fish-search"><SearchIcon/><span className="sr-only">Search rods, regions, or enchants</span><input type="search" placeholder={mobile ? 'Search rods or enchants' : 'Search a rod, region, or enchant — try Trident or Hasty'} value={query} onChange={event => { setQuery(event.target.value);setPage(1); }} autoComplete="off"/>{query && <button onClick={() => { setQuery('');setPage(1); }} aria-label="Clear search">×</button>}</label><button className="fish-filter-toggle" ref={filterToggle} aria-expanded={filtersOpen} aria-controls="rod-filter-panel" onClick={() => setFiltersOpen(open => !open)}>Filters{activeFilters > 0 && <span>{activeFilters}</span>}</button></div>
-    <div className="fish-filter-panel" id="rod-filter-panel" hidden={mobile && !filtersOpen}><div className="flex items-center justify-between gap-md mt-lg mb-sm"><h2 className="text-sm font-semibold">Filter rods</h2><button className="fish-clear" onClick={clearFilters} disabled={!activeFilters && !query}>Clear search & filters</button></div>
-    <div className="fish-filters">{(Object.keys(options) as (keyof typeof options)[]).map(key => <label className="fish-filter" key={key}><span>{labels[key]}</span><select value={filters[key]} onChange={event => updateFilter(key,event.target.value)}><option value="">{key === 'stage' ? 'All stages' : `All ${key === 'region' ? 'regions' : key === 'source' ? 'methods' : 'enchants'}`}</option>{key === 'enchant' && <option value="__none__">No recommendation listed</option>}{filters[key] && filters[key] !== '__none__' && !options[key].includes(filters[key]) && <option value={filters[key]}>{filters[key]}</option>}{options[key].map(value => <option key={value} value={value}>{value}</option>)}</select></label>)}<label className="fish-filter"><span>Availability</span><select value={filters.status} onChange={event => updateFilter('status',event.target.value)}><option value="">All</option><option value="available">Available</option><option value="unavailable">Unavailable</option></select></label></div>
-    <details className="fish-data-legend"><summary>How to read this data</summary><p>Stages describe Fischipedia’s subjective obtainment difficulty, rather than a strict ranking. Stage 0 contains exclusive rods. Fischipedia stopped listing stages in November 2026, so stages marked with a date are its last published values; newer rods have none. Empty fields show “Not listed”; empty advice shows “No recommendation listed.” Enchant recommendations can depend on mastery, goals, and available relics; open a rod’s details for the full notes.</p><p>Fresh data is reused for six hours. Automatic checks pause while the page is hidden and resume when needed. Manual refresh has a five-minute cooldown; backend checks are also limited per server instance. Unchanged data does not need a full download. Changed wiki revisions update recommendations and new rods appear in search and filters automatically. The source time advances only after a successful check. This is wiki data, not live game or server state.</p></details>
-    <button className="fish-filter-done" onClick={() => { setFiltersOpen(false); filterToggle.current?.focus({ preventScroll:true }); window.requestAnimationFrame(() => document.getElementById('rod-search-controls')?.scrollIntoView({ block:'start' })); }}>Show {results.length.toLocaleString('en-US')} results</button></div>
-    {(activeFilters > 0 || query) && <div className="fish-filter-chips" aria-label="Active search and filters">{query && <button onClick={() => { setQuery('');setPage(1); }} aria-label={`Remove search: ${query}`}><span>Search: {query}</span><span aria-hidden="true">×</span></button>}{keys.filter(key => filters[key]).map(key => <button key={key} onClick={() => updateFilter(key,'')} aria-label={`Remove ${labels[key]} filter`}><span>{labels[key]}: {filterValue(key)}</span><span aria-hidden="true">×</span></button>)}<button className="fish-chip-clear" onClick={clearFilters}>Clear all</button></div>}</div>
-    <div className="fish-workspace"><div className="fish-results"><div className="fish-results-heading"><p role="status" aria-live="polite"><strong>{results.length.toLocaleString('en-US')}</strong> {results.length === 1 ? 'rod' : 'rods'}<span> of {data.rods.length.toLocaleString('en-US')} total</span></p><label className="fish-sort"><span>Sort</span><select value={sort} onChange={event => { setSort(event.target.value);setPage(1); }}><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="stage-asc">Stage: low to high</option><option value="lure-desc">Highest lure speed</option><option value="luck-desc">Highest luck</option></select></label></div>
-    {results.length ? <><div className="fish-table-scroll" tabIndex={0} role="region" aria-label="Rod results table; scroll for more columns"><table className="fish-table rod-table"><caption className="sr-only">Click anywhere in a row for details. Keyboard users can activate the rod name button.</caption><thead><tr>{['Rod','Stage','Lure speed','Luck','Obtainment','Preferred enchants'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{visible.map(rod => <tr key={rod.id} onClick={event => choose(rod,event.currentTarget.querySelector<HTMLElement>('.fish-name') ?? event.currentTarget)} className={selectedPage === rod.page ? 'fish-row-selected' : ''}><td><button className="fish-name" onClick={event => { event.stopPropagation();choose(rod,event.currentTarget); }} aria-pressed={selectedPage === rod.page} aria-controls="rod-detail">{rod.name}</button><span className="fish-row-note">{listed(rod.region)}</span>{rod.secondary && <span className="fish-row-note">Fandom · provisional</span>}{rod.unavailable && <span className="fish-row-status">Unavailable</span>}</td><td>{rod.stage}{rod.stageAsOf && <span className="fish-row-note">as of {stageDate(rod.stageAsOf)}</span>}</td><td>{listed(rod.lure)}</td><td>{listed(rod.luck)}</td><td>{listed(rod.source)}<span className="fish-row-note">{listed(rod.price)}</span></td><td className={rod.recommendations.length ? '' : 'fish-missing'}><EnchantSummary rod={rod}/></td></tr>)}</tbody></table></div>
-    <ul className="fish-mobile-cards" aria-label="Rod search results">{visible.map(rod => <li key={rod.id}><button className={`fish-mobile-card ${selectedPage === rod.page ? 'fish-card-selected' : ''}`} onClick={event => choose(rod,event.currentTarget)} aria-label={`View details for ${rod.name}`} aria-haspopup="dialog" aria-controls="rod-detail-dialog"><span className="fish-card-heading"><span className="fish-card-name">{rod.name}</span><span className="fish-card-arrow" aria-hidden="true">↗</span></span><span className="fish-card-region">{listed(rod.region)}</span><span className="fish-card-tags"><span className="fish-tag">{rod.stage}{rod.stageAsOf && ` · ${stageDate(rod.stageAsOf)}`}</span><span className={`fish-tag ${rod.unavailable ? 'fish-tag-warning' : ''}`}>{rod.unavailable ? 'Unavailable' : 'Available'}</span>{rod.secondary && <span className="fish-tag">Fandom · provisional</span>}</span><span className="rod-card-stats"><span>Lure <strong>{listed(rod.lure)}</strong></span><span>Luck <strong>{listed(rod.luck)}</strong></span></span><span className="fish-card-bait"><span>Enchants</span><span><EnchantSummary rod={rod}/></span></span></button></li>)}</ul>
-    <div className="fish-pagination"><p>{(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize,results.length)} of {results.length.toLocaleString('en-US')}</p><div className="flex items-center gap-sm"><button onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page">←</button><span>Page {currentPage} of {pageCount}</span><button onClick={() => setPage(currentPage + 1)} disabled={currentPage === pageCount} aria-label="Next page">→</button></div></div></> : <div className="fish-results-empty"><SearchIcon/><h3>No rods match</h3><p>Try part of a rod name or enchant, or remove a filter.</p><button className="btn-primary" onClick={clearFilters}>Clear search & filters</button></div>}
-    <p className="fish-results-note">{mobile ? 'Tap a rod card for details.' : 'Click anywhere in a row for all stats and details.'} Recommendations are sourced from each rod’s wiki page.</p></div><div className="fish-detail-column">{!mobile && <RodDetails rod={selected} close={() => setSelectedPage('')} showObtainment={showObtainment}/>}{selectedPage && !selected && <p className="fish-data-notice">The linked rod was not found in this dataset.</p>}</div></div>
-    <RodObtainmentViewer rod={data.rods.find(rod => rod.page === recipePage)} rods={data.rods} select={setRecipePage} loading={loading}/>
-    {mobile && <dialog className="fish-detail-dialog" id="rod-detail-dialog" ref={detailDialog} aria-labelledby={selected ? 'rod-detail-title' : undefined} aria-label={selected ? undefined : 'Rod details'} onCancel={() => setSelectedPage('')} onClick={event => { if (event.target === event.currentTarget) setSelectedPage(''); }}><RodDetails rod={selected} close={() => setSelectedPage('')} showObtainment={showObtainment}/></dialog>}
+  const guide = selected && <RodGuide key={selected.page} rod={selected} rods={data.rods} quests={quests} questError={questError} {...rodProgress} openRod={openRod} back={back}/>;
+  const select = (key: keyof typeof options, all: string) => <label key={key}><span>{labels[key]}</span><select value={filters[key]} onChange={event => updateFilter(key, event.target.value)}><option value="">{all}</option>{key === 'enchant' && <option value="__none__">No recommendation listed</option>}{key === 'status' && <><option value="available">Available</option><option value="unavailable">Unavailable</option></>}{key !== 'status' && filters[key] && filters[key] !== '__none__' && !options[key].includes(filters[key]) && <option value={filters[key]}>{filters[key]}</option>}{options[key].map(value => <option key={value} value={value}>{value}</option>)}</select></label>;
+  return <section className="rod-finder" aria-label="Rod finder">
+    <ScheduleStrip initialData={initialSchedules}/>
+    <div className="rod-finder-body"><div className="rod-list-column" ref={list}>
+      <header><h1>Rod Finder</h1><p role="status" aria-live="polite">{results.length === data.rods.length ? `${data.rods.length} rods` : `${results.length} of ${data.rods.length} rods`}</p></header>
+      {(error || !loading && data.notice) && <p className="fish-data-notice" role="status">{error || data.notice}</p>}
+      <label className="rod-search"><span>Search rods, places, enchants or ingredients</span><input type="search" placeholder="Try Driftwood" value={query} onChange={event => { setQuery(event.target.value); setPage(1); }} autoComplete="off"/></label>
+      <div className="rod-method-chips" role="group" aria-label="How you get the rod">{['', ...rodMethods].map(method => <button type="button" key={method} aria-pressed={filters.how === method} onClick={() => updateFilter('how', method)}>{method || 'All'}</button>)}</div>
+      <div className="rod-selects">{select('stage', 'Any stage')}<label><span>Sort by</span><select value={sort} onChange={event => { setSort(event.target.value as Sort); setPage(1); }}>{Object.entries(sorts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
+      <details className="rod-more-filters"><summary>More filters{activeExtras > 0 && ` (${activeExtras} on)`}</summary><div className="rod-selects">{select('region', 'All regions')}{select('source', 'All methods')}{select('enchant', 'All enchants')}{select('status', 'All rods')}</div></details>
+      {(query || keys.some(key => key !== 'how' && filters[key])) && <div className="fish-filter-chips" aria-label="Active search and filters">{query && <button onClick={() => { setQuery(''); setPage(1); }} aria-label={`Remove search: ${query}`}><span>Search: {query}</span><span aria-hidden="true">×</span></button>}{keys.filter(key => key !== 'how' && filters[key]).map(key => <button key={key} onClick={() => updateFilter(key, '')} aria-label={`Remove ${labels[key]} filter`}><span>{labels[key]}: {filterValue(key)}</span><span aria-hidden="true">×</span></button>)}<button className="fish-chip-clear" onClick={clearFilters}>Clear all</button></div>}
+      {visible.length ? <ul className="rod-list" aria-label="Rod search results">{visible.map(rod => {
+        const stage = stageNumber(rod), steps = rodChecklist(rod, data.rods).steps, done = steps.filter(step => rodProgress.progress[progressKey(rod, step)]).length;
+        return <li key={rod.id}><button type="button" aria-current={selected?.page === rod.page ? 'true' : undefined} aria-haspopup={mobile ? 'dialog' : undefined} onClick={event => choose(rod, event.currentTarget)}>
+          <span className="rod-stage-tile"><span className="sr-only">{stage ? 'Stage ' : 'Stage not listed'}</span><span aria-hidden={!stage || undefined}>{stage ?? '–'}</span></span>
+          <span className="rod-row-main"><span className="rod-row-name">{rod.name}</span><span>{rodMethod(rod)}{rod.region && ` · ${rod.region}`}{/\d/.test(rod.level) && ` · Lv\u00a0${rod.level}`}</span>{(rod.unavailable || rod.secondary) && <span className="rod-row-flag">{[rod.unavailable && 'Unavailable', rod.secondary && 'Fandom, provisional'].filter(Boolean).join(' · ')}</span>}</span>
+          <span className="rod-row-side"><span>{rod.price}</span>{done > 0 && <strong>{done} of {steps.length}</strong>}</span>
+        </button></li>;
+      })}</ul> : <div className="rod-list-empty"><h2>No rods match</h2><p>Try part of a rod name or ingredient, or remove a filter.</p><button type="button" onClick={clearFilters}>Clear search and filters</button></div>}
+      {pageCount > 1 && <nav className="rod-pages" aria-label="Rod list pages"><button type="button" onClick={() => turnPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Previous page">←</button><span>Page {currentPage} of {pageCount}</span><button type="button" onClick={() => turnPage(currentPage + 1)} disabled={currentPage === pageCount} aria-label="Next page">→</button></nav>}
+      <footer className="rod-list-source"><p>{loading ? 'Checking wiki data…' : error || data.mode === 'snapshot' ? 'Saved wiki data' : 'Live wiki data'} · {timestamp(data.fetchedAt)}</p><DatasetRefreshButton endpoint="/api/rods.json?schema=8" loading={loading} onRefresh={() => void refresh(true)}/>
+        <details className="rod-more-filters"><summary>How to read this data</summary><p>Stages describe Fischipedia’s subjective difficulty, not a strict ranking. Stage 0 contains exclusive rods. Fischipedia stopped listing stages in November 2026, so stages marked with a date are its last published values, and newer rods have none.</p><p>Steps are put together from each rod’s wiki page. Your checks are saved in this browser only. This is wiki data, not live game or server state, so check the wiki if something looks different in game.</p></details></footer>
+    </div>
+    {!mobile && <div className="rod-detail-column" ref={detailColumn} tabIndex={-1}>{guide}{selectedPage && !chosen && <p className="fish-data-notice">The linked rod was not found in this dataset.</p>}</div>}</div>
+    {mobile && selectedPage && !chosen && <p className="fish-data-notice">The linked rod was not found in this dataset.</p>}
+    {mobile && <dialog className="rod-detail-dialog" ref={detailDialog} aria-labelledby={chosen ? 'rod-detail-title' : undefined} aria-label={chosen ? undefined : 'Rod details'} onCancel={event => { event.preventDefault(); closeDetail(); }}><button type="button" className="rod-dialog-close" onClick={closeDetail}>← All rods</button>{guide}</dialog>}
   </section>;
 }

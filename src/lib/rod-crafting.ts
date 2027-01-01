@@ -11,7 +11,9 @@ export function craftingPath(rod:Rod){
  const recipes=rod.obtainment?.recipes??[];
  const summaries=recipes.map(recipe=>[recipe.level?'Required level: '+recipe.level:'',...recipe.ingredients.map(ref=>ref.name+(ref.quantity?' ×'+ref.quantity:'')+(ref.attributes?' ('+ref.attributes+')':'')),recipe.price?'Price: '+recipe.price:''].filter(Boolean).join(' · '));
  const steps=(craftingSections.length?craftingSections.flatMap(section=>section.steps):sections.flatMap(section=>section.steps).filter(step=>/\bcraft(?:ed|ing|able)?\b/i.test(step.text)))
-  .map(step=>({...step,text:summaries.reduce((text,summary)=>summary?text.replace(summary,''):text,step.text).replace(/^Craftable [^.]*\.\s*/i,'').replace(/\bObtaining [^.]* (?:rewards|awards) [^.]* XP in the Rod Journal\.?/gi,'').trim()}))
+  .map(step=>({...step,text:summaries.reduce((text,summary)=>summary?text.replace(summary,''):text,step.text).replace(/^Craftable [^.]*\.\s*/i,'').replace(/\bObtaining [^.]* (?:rewards?|awards?) [^.]* XP in the Rod Journal\.?/gi,'').trim()
+  // Removing the recipe leaves its lead-in ("…the following items are required:").
+  .replace(/(?:^|(?<=[.!?]\s))[^.!?]*:$/,'').trim()}))
   .filter(step=>step.text&&!/\.(?:png|jpg)\|/i.test(step.text));
  if(!direct&&!recipes.length&&!steps.length)return;
  // Older prose/list/table recipes can expose explicit counted materials. Never

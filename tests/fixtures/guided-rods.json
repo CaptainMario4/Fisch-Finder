@@ -1,0 +1,1400 @@
+[
+ {
+  "id": 2737,
+  "page": "Heaven's Rod",
+  "name": "Heaven's Rod",
+  "url": "https://fischipedia.org/wiki/Heaven's_Rod",
+  "stage": "Stage 7",
+  "region": "Glacial Grotto",
+  "source": "Purchasing",
+  "quest": "",
+  "event": "",
+  "questReferences": [],
+  "obtainment": {
+   "version": 3,
+   "sections": [
+    {
+     "heading": "Obtainment",
+     "steps": [
+      {
+       "text": "Purchasable after returning all crystals to the peak. The Heaven's Rod requires the completion of the Crystal Puzzle found at Glacial Grotto and for the player to be at least Level 220 to purchase. The puzzle requires placing 4 energy crystals and activating 5 red buttons scattered around the map.",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "Glacial Grotto",
+         "name": "Glacial Grotto",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Level",
+         "name": "Level",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "The door to obtain the Heaven's Rod can be found at 19986, 906, 5453.",
+       "references": []
+      },
+      {
+       "text": "There is no order to placing the energy crystals or pressing the buttons.",
+       "references": []
+      },
+      {
+       "text": "Blue Energy Crystal - Found in a cave near the Northern Summit at 20125, 211, 5449.",
+       "references": [
+        {
+         "kind": "fish",
+         "page": "Blue Energy Crystal",
+         "name": "Blue Energy Crystal",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "A Pickaxe is required to break the ice that encases it.",
+       "references": [
+        {
+         "kind": "item",
+         "page": "Pickaxe",
+         "name": "Pickaxe",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "Green Energy Crystal - Can be obtained by talking to a shadowy figure in the Frigid Cavern at 19873, 448, 5556.",
+       "references": [
+        {
+         "kind": "fish",
+         "page": "Green Energy Crystal",
+         "name": "Green Energy Crystal",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "??? (Northern Expedition)",
+         "name": "shadowy figure",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Frigid Cavern",
+         "name": "Frigid Cavern",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "Yellow Energy Crystal - Can only be picked up during an Avalanche at 19498, 335, 5553.",
+       "references": [
+        {
+         "kind": "fish",
+         "page": "Yellow Energy Crystal",
+         "name": "Yellow Energy Crystal",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Avalanche",
+         "name": "Avalanche",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "Red Energy Crystal - Obtained for C$ 250,000 from Hiker #12, after getting all previous crystals and pressing all five buttons scattered around different islands.",
+       "references": [
+        {
+         "kind": "fish",
+         "page": "Red Energy Crystal",
+         "name": "Red Energy Crystal",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Hikers#Hiker 12",
+         "name": "Hiker #12",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "Button Locations",
+       "references": []
+      },
+      {
+       "text": "Island: Moosewood · Location: Behind the Top C$ leaderboard.; GPS: 400, 135, 265",
+       "references": []
+      },
+      {
+       "text": "Island: Ancient Isle · Location: On the side of the lighthouse door near the Shipwright, where the stone rod is.; GPS: 5506, 147, -315",
+       "references": []
+      },
+      {
+       "text": "Island: Snowcap Island · Location: Behind the lamp post further away from Wilson at Upper Snowcap.; GPS: 2930, 281, 2594",
+       "references": []
+      },
+      {
+       "text": "Island: Roslit Bay · Location: On the side of the log that Ashe sits on, near the Angler.; GPS: -1715, 149, 737",
+       "references": []
+      },
+      {
+       "text": "Island: Forsaken Shores · Location: Inside the watch tower closer to the main island.; GPS: -2566, 181, 1353",
+       "references": []
+      },
+      {
+       "text": "Obtaining the Heaven's Rod rewards 2,000 XP in the Rod Journal.",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "XP",
+         "name": "XP",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Rod Journal",
+         "name": "Rod Journal",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "references": [
+    {
+     "kind": "fish",
+     "page": "Red Energy Crystal",
+     "name": "Red Energy Crystal",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "fish",
+     "page": "Yellow Energy Crystal",
+     "name": "Yellow Energy Crystal",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "fish",
+     "page": "Green Energy Crystal",
+     "name": "Green Energy Crystal",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "item",
+     "page": "Pickaxe",
+     "name": "Pickaxe",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "fish",
+     "page": "Blue Energy Crystal",
+     "name": "Blue Energy Crystal",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Glacial Grotto",
+     "name": "Glacial Grotto",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Level",
+     "name": "Level",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "??? (Northern Expedition)",
+     "name": "shadowy figure",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Frigid Cavern",
+     "name": "Frigid Cavern",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Avalanche",
+     "name": "Avalanche",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Hikers#Hiker 12",
+     "name": "Hiker #12",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Moosewood",
+     "name": "Moosewood",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Ancient Isle",
+     "name": "Ancient Isle",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Shipwright",
+     "name": "Shipwright",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Snowcap Island",
+     "name": "Snowcap Island",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Wilson",
+     "name": "Wilson",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Roslit Bay",
+     "name": "Roslit Bay",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Ashe",
+     "name": "Ashe",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Forsaken Shores",
+     "name": "Forsaken Shores",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "XP",
+     "name": "XP",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Rod Journal",
+     "name": "Rod Journal",
+     "quantity": "",
+     "attributes": ""
+    }
+   ],
+   "recipes": []
+  },
+  "price": "C$ 800,000",
+  "level": "220",
+  "lure": "65%",
+  "luck": "250%",
+  "control": "0.2",
+  "resilience": "30%",
+  "maxWeight": "inf",
+  "durability": "50",
+  "disturbance": "",
+  "huntFocus": "",
+  "lineDistance": "70",
+  "description": "A heavenly rod with glowing floating parts and a divine halo, emitting mythical particles and celestial animations. Has a 35% chance for fish to become Heavenly.",
+  "hint": "Purchasable after returning all crystals to the peak.",
+  "unavailable": false,
+  "recommendations": [],
+  "abilities": [
+   {
+    "category": "Mutations",
+    "text": "35% chance for Heavenly",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Progress speed",
+    "text": "+20% Progress Speed",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Conditional effects",
+    "text": "When above a Y-Level of 150: • +10% chance for Heavenly",
+    "details": [],
+    "note": ""
+   }
+  ],
+  "mastery": [
+   {
+    "name": "Ascend the Basics",
+    "objective": "Catch 50 fish with the Heaven's Rod",
+    "reward": "Heavenly Angler Title",
+    "note": ""
+   },
+   {
+    "name": "Heavenly Rarities",
+    "objective": "Catch 100 Legendary fish with the Heaven's Rod",
+    "reward": "+10% Progress Speed, +5% Heavenly chance Enhancement for the Heaven's Rod",
+    "note": ""
+   },
+   {
+    "name": "Divine Offering",
+    "objective": "Catch 50 Heavenly Exotic fish with the Heaven's Rod",
+    "reward": "Heavenly Breeze Skin and Heavenly Beam Passive enhancement for the Heaven's Rod",
+    "note": "Heavenly Beam: Adds +20% of Progress to the minigame"
+   },
+   {
+    "name": "Complete mastery",
+    "objective": "Complete the rod’s mastery tasks.",
+    "reward": "Golden Heaven's Rod Skin",
+    "note": ""
+   }
+  ],
+  "masteryLevel": "300",
+  "purchaseAccess": {
+   "area": {
+    "region": "Glacial Grotto",
+    "page": "Northern Expedition",
+    "revision": 205530,
+    "fetchedAt": "2027-01-01T02:07:29.460Z",
+    "steps": [
+     {
+      "text": "Glacial Grotto is the fifth and final area of the Northern Expedition located at the very summit of the island. It features a large camp, where the Advanced Oxygen Tank, Advanced Glider and the Heaven's Rod can be purchased.",
+      "references": [
+       {
+        "kind": "rod",
+        "page": "Heaven's Rod",
+        "name": "Heaven's Rod",
+        "quantity": "",
+        "attributes": ""
+       },
+       {
+        "kind": "item",
+        "page": "Advanced Glider",
+        "name": "Advanced Glider",
+        "quantity": "",
+        "attributes": ""
+       },
+       {
+        "kind": "item",
+        "page": "Advanced Oxygen Tank",
+        "name": "Advanced Oxygen Tank",
+        "quantity": "",
+        "attributes": ""
+       }
+      ]
+     },
+     {
+      "text": "The entrance to Glacial Grotto's fishing area is located at 20000, 1042, 5717.",
+      "references": []
+     }
+    ],
+    "equipment": []
+   },
+   "equipment": []
+  },
+  "stageAsOf": "2026-11-20T20:42:45.401Z"
+ },
+ {
+  "id": 31267,
+  "page": "Krampus-Kutter",
+  "name": "Krampus-Kutter",
+  "url": "https://fischipedia.org/wiki/Krampus-Kutter",
+  "stage": "Not listed",
+  "region": "Limited",
+  "source": "Purchasing",
+  "quest": "",
+  "event": "Fischmas 3",
+  "questReferences": [],
+  "obtainment": {
+   "version": 3,
+   "sections": [
+    {
+     "heading": "Obtainment",
+     "steps": [
+      {
+       "text": "Purchasable for 10,000 Peppermints after uncovering a secret in Santa's Factory. The Krampus-Kutter can be purchased for 10,000 in Santa's Factory, after completing Santa's Supercomputer's quest. It requires the player to be at least Level 650 to purchase.",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "Santa's Factory",
+         "name": "Santa's Factory",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Santa's Supercomputer",
+         "name": "Santa's Supercomputer's",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Level",
+         "name": "Level",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "references": [
+    {
+     "kind": "wiki",
+     "page": "Santa's Factory",
+     "name": "Santa's Factory",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Santa's Supercomputer",
+     "name": "Santa's Supercomputer's",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Level",
+     "name": "Level",
+     "quantity": "",
+     "attributes": ""
+    }
+   ],
+   "recipes": []
+  },
+  "price": "10,000 Peppermints",
+  "level": "650",
+  "lure": "90%",
+  "luck": "250%",
+  "control": "0.1",
+  "resilience": "12%",
+  "maxWeight": "inf",
+  "durability": "",
+  "disturbance": "",
+  "huntFocus": "",
+  "lineDistance": "50",
+  "description": "Only obtainable during Fischmas 3; A wicked scythe once kept under lock and key in Santa's Factory. Every cast rerolls its stats, and every Krampus Gift is a gamble: naughty or nice. All fish have a 25% chance to be Naughty and a 25% chance to be Nice.",
+  "hint": "Purchasable for 10,000 Peppermints after uncovering a secret in Santa's Factory.",
+  "unavailable": false,
+  "recommendations": [],
+  "abilities": [
+   {
+    "category": "Weight & value",
+    "text": "60% chance to multiply Final Weight by 2.5×",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Weight & value",
+    "text": "40% chance to multiply Final Weight by 0.8×",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Mutations",
+    "text": "25% chance for Nice",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Mutations",
+    "text": "25% chance for Naughty",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Slashes",
+    "text": "Every 1 second, 38% chance to slash for 5% progress, stunning the fish for 0.35 seconds.",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Slashes",
+    "text": "Every 2.7 seconds, 38% chance to slash for 10% progress, stunning the fish for 0.35 seconds.",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Fishing mechanics",
+    "text": "Each cast randomizes a boost to stats:",
+    "details": [
+     "-55% to +55% Resilience",
+     "-0.2 to +0.2 Control",
+     "-77% to +100% Progress Speed",
+     "-10% to +20% True Progress Speed",
+     "-50% to +50% Stability"
+    ],
+    "note": ""
+   },
+   {
+    "category": "Fishing mechanics",
+    "text": "Every 1-4 seconds, a 'Mystery Present' appears during the minigame, which can be opened by hovering the control bar across it for a few seconds. Progress loss is reduced by 75% while the control bar is on the present. See Random Effects for the list of effects",
+    "details": [],
+    "note": ""
+   }
+  ],
+  "mastery": [],
+  "masteryLevel": ""
+ },
+ {
+  "id": 1273,
+  "page": "Rod Of The Depths",
+  "name": "Rod Of The Depths",
+  "url": "https://fischipedia.org/wiki/Rod_Of_The_Depths",
+  "stage": "Stage 6",
+  "region": "The Depths",
+  "source": "Purchasing",
+  "quest": "",
+  "event": "",
+  "questReferences": [],
+  "obtainment": {
+   "version": 3,
+   "sections": [
+    {
+     "heading": "Obtainment",
+     "steps": [
+      {
+       "text": "Obtainable from a maze hidden within The Depths. The Rod Of The Depths can be found in the hidden maze of The Depths. It requires:",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "Vertigo#The Depths",
+         "name": "The Depths",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "100% completion of Vertigo's Bestiary,",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "Vertigo",
+         "name": "Vertigo",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "1 × The Depths Key, to unlock the door into The Depths.",
+       "references": [
+        {
+         "kind": "fish",
+         "page": "The Depths Key",
+         "name": "The Depths Key",
+         "quantity": "1",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "2 × Enchant Relic (one Abyssal and the other Hexed), to unlock the entrance into The Depths Maze.",
+       "references": [
+        {
+         "kind": "fish",
+         "page": "Enchant Relic",
+         "name": "Enchant Relic",
+         "quantity": "2",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "Any Diving Gear to navigate the maze.",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "Items#Diving Equipment",
+         "name": "Diving Gear",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "C$ 750,000 to purchase the rod.",
+       "references": []
+      },
+      {
+       "text": "Hexed Enchant Relics are obtained through appraisal during a Mutation Surge or fishing with the No-Life Rod. Abyssal Enchant Relics are more common when fishing in The Depths with any rod enchanted with Abyssal.",
+       "references": [
+        {
+         "kind": "rod",
+         "page": "No-Life Rod",
+         "name": "No-Life Rod",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "appraisal",
+         "name": "appraisal",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Mutation Surge",
+         "name": "Mutation Surge",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "The Depths",
+         "name": "The Depths",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "Unlike the door to obtain the Trident Rod, both doors leading to the Depths and the Rod Of The Depths are client-sided, meaning that players cannot unlock the doors for others. Depths Keys and Enchant Relics can still be traded, however. If the door to The Depths has not been correctly opened using a Depths Key, the rod cannot be purchased.",
+       "references": [
+        {
+         "kind": "fish",
+         "page": "Enchant Relic",
+         "name": "Enchant Relics",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "fish",
+         "page": "The Depths Key",
+         "name": "Depths Keys",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "rod",
+         "page": "Trident Rod",
+         "name": "Trident Rod",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "Obtaining the Rod Of The Depths rewards 8,000 XP in the Rod Journal.",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "XP",
+         "name": "XP",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Rod Journal",
+         "name": "Rod Journal",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "references": [
+    {
+     "kind": "fish",
+     "page": "Enchant Relic",
+     "name": "Enchant Relics",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "fish",
+     "page": "The Depths Key",
+     "name": "Depths Keys",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "rod",
+     "page": "Trident Rod",
+     "name": "Trident Rod",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "rod",
+     "page": "No-Life Rod",
+     "name": "No-Life Rod",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "fish",
+     "page": "Enchant Relic",
+     "name": "Enchant Relic",
+     "quantity": "2",
+     "attributes": ""
+    },
+    {
+     "kind": "fish",
+     "page": "The Depths Key",
+     "name": "The Depths Key",
+     "quantity": "1",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Vertigo#The Depths",
+     "name": "The Depths",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Vertigo",
+     "name": "Vertigo",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Items#Diving Equipment",
+     "name": "Diving Gear",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "appraisal",
+     "name": "appraisal",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Mutation Surge",
+     "name": "Mutation Surge",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "The Depths",
+     "name": "The Depths",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "XP",
+     "name": "XP",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Rod Journal",
+     "name": "Rod Journal",
+     "quantity": "",
+     "attributes": ""
+    }
+   ],
+   "recipes": []
+  },
+  "price": "C$ 750,000",
+  "level": "",
+  "lure": "75%",
+  "luck": "130%",
+  "control": "0.15",
+  "resilience": "10%",
+  "maxWeight": "30,000",
+  "durability": "",
+  "disturbance": "2",
+  "huntFocus": "Absolute Darkness",
+  "lineDistance": "100",
+  "description": "This Rod was crafted by the Legendary King of The Depths... Legends say, every once in a while the Spirit of the King visits you to hand you a gift from the deep waters!",
+  "hint": "Obtainable from a maze hidden within The Depths.",
+  "unavailable": false,
+  "recommendations": [],
+  "abilities": [
+   {
+    "category": "Mutations",
+    "text": "30% chance for Abyssal",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Mutations",
+    "text": "15% chance for Hexed",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Progress speed",
+    "text": "+10% Progress Speed",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Fishing mechanics",
+    "text": "Every 3 catches, gives an additional fish from the current pool.",
+    "details": [
+     "85% chance for an Abyssal fish with 1.35× Weight",
+     "15% chance for an Hexed fish with 0.8× Weight",
+     "10% chance for the additional fish to be an Enchant Relic."
+    ],
+    "note": ""
+   }
+  ],
+  "mastery": [
+   {
+    "name": "Plunge into Darkness",
+    "objective": "Catch 5 × Enchant Relic with the Rod Of The Depths",
+    "reward": "Abyssal Fischer Title",
+    "note": ""
+   },
+   {
+    "name": "Value the Void",
+    "objective": "Appraise 100 Ancient Depth Serpent",
+    "reward": "Abyssal Glow Lantern",
+    "note": ""
+   },
+   {
+    "name": "Ancient Depthseeker",
+    "objective": "Catch 20 × Ancient Depth Serpent with the Rod Of The Depths",
+    "reward": "Increased Spirit Catch Frequency Enhancement for the Rod Of The Depths",
+    "note": "Spirit Catches every 3 → 2 fish"
+   },
+   {
+    "name": "Complete mastery",
+    "objective": "Complete the rod’s mastery tasks.",
+    "reward": "Golden Rod Of The Depths Skin",
+    "note": ""
+   }
+  ],
+  "masteryLevel": "20",
+  "purchaseAccess": {
+   "area": {
+    "region": "The Depths",
+    "page": "The Depths",
+    "revision": 202677,
+    "fetchedAt": "2027-01-01T02:07:29.467Z",
+    "steps": [
+     {
+      "text": "The Depths is found past a large gate found at the bottom of Vertigos Dip. It can be opened with a Depths Key only after the player has fully completed Vertigo's bestiary. After meeting such requirements, talking to The Keeper next to the gate will open it.",
+      "references": [
+       {
+        "kind": "fish",
+        "page": "The Depths Key",
+        "name": "Depths Key",
+        "quantity": "",
+        "attributes": ""
+       },
+       {
+        "kind": "wiki",
+        "page": "Vertigos Dip",
+        "name": "Vertigos Dip",
+        "quantity": "",
+        "attributes": ""
+       },
+       {
+        "kind": "wiki",
+        "page": "Vertigo",
+        "name": "Vertigo",
+        "quantity": "",
+        "attributes": ""
+       },
+       {
+        "kind": "wiki",
+        "page": "The Keeper",
+        "name": "The Keeper",
+        "quantity": "",
+        "attributes": ""
+       }
+      ]
+     },
+     {
+      "text": "The gate will remain open permanently after opening once — keys are no longer needed on each Depths visit as of a recent patch.",
+      "references": []
+     },
+     {
+      "text": "It cannot be opened for other players as it is client-sided. However, the Depths Key can still be traded.",
+      "references": []
+     },
+     {
+      "text": "The user can trade for the fish required in Vertigo's bestiary if the only goal is to unlock The Depths, however, it will not count towards percentage completion unless the user catches the fish themselves.",
+      "references": []
+     },
+     {
+      "text": "Shortly after traversing an obby consisting of floating platforms, The Depths can be entered through a crack in the wall.",
+      "references": []
+     }
+    ],
+    "equipment": []
+   },
+   "equipment": []
+  },
+  "stageAsOf": "2026-11-20T20:42:45.401Z"
+ },
+ {
+  "id": 987,
+  "page": "Sunken Rod",
+  "name": "Sunken Rod",
+  "url": "https://fischipedia.org/wiki/Sunken_Rod",
+  "stage": "Stage 6",
+  "region": "Ocean",
+  "source": "Treasure Hunting",
+  "quest": "",
+  "event": "",
+  "questReferences": [],
+  "obtainment": {
+   "version": 3,
+   "sections": [
+    {
+     "heading": "Obtainment",
+     "steps": [
+      {
+       "text": "Rarely obtained from Treasure Chests. The Sunken Rod has a ~1/62.5 (1.6%) chance to be found in Treasure Chests. The player will be granted the rod after opening 50 Treasure Chests as pity.",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "Treasure Hunting",
+         "name": "Treasure Chests",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "Obtaining the Sunken Rod rewards 2,500 XP in the Rod Journal.",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "XP",
+         "name": "XP",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Rod Journal",
+         "name": "Rod Journal",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "references": [
+    {
+     "kind": "wiki",
+     "page": "Treasure Hunting",
+     "name": "Treasure Chests",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "XP",
+     "name": "XP",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Rod Journal",
+     "name": "Rod Journal",
+     "quantity": "",
+     "attributes": ""
+    }
+   ],
+   "recipes": []
+  },
+  "price": "",
+  "level": "",
+  "lure": "50%",
+  "luck": "150%",
+  "control": "0.15",
+  "resilience": "15%",
+  "maxWeight": "25,000",
+  "durability": "",
+  "disturbance": "",
+  "huntFocus": "",
+  "lineDistance": "60",
+  "description": "An ancient, coral-encrusted rod found in shipwreck depths, radiating faint power to lure rare fish. Every 10 catches, gain a 25% higher chance to pull up a Treasure Map! All fish have a 8% chance to be Sunken.",
+  "hint": "Rarely obtained from Treasure Chests.",
+  "unavailable": false,
+  "recommendations": [],
+  "abilities": [
+   {
+    "category": "Special effects",
+    "text": "25% chance for Treasure Map every 10 catches",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Special effects",
+    "text": "Guaranteed Treasure Map every 230 catches",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Mutations",
+    "text": "8% chance for Sunken",
+    "details": [],
+    "note": ""
+   }
+  ],
+  "mastery": [
+   {
+    "name": "The Drowned",
+    "objective": "Catch 20 Sunken fish with the Sunken Rod",
+    "reward": "C$ 2,500",
+    "note": ""
+   },
+   {
+    "name": "Sunken Rolling",
+    "objective": "Appraise 50 fish",
+    "reward": "Sunken Sailor Title",
+    "note": ""
+   },
+   {
+    "name": "Sunken Perfection",
+    "objective": "Perfect Catch 100 fish with the Sunken Rod",
+    "reward": "+35% Lure Speed and +5% Sunken Rate Enhancement for the Sunken Rod",
+    "note": ""
+   },
+   {
+    "name": "Complete mastery",
+    "objective": "Complete the rod’s mastery tasks.",
+    "reward": "Golden Sunken Rod Skin",
+    "note": ""
+   }
+  ],
+  "masteryLevel": "1",
+  "stageAsOf": "2026-11-20T20:42:45.401Z"
+ },
+ {
+  "id": 817,
+  "page": "Trident Rod",
+  "name": "Trident Rod",
+  "url": "https://fischipedia.org/wiki/Trident_Rod",
+  "stage": "Stage 5",
+  "region": "Desolate Deep",
+  "source": "Purchasing",
+  "quest": "",
+  "event": "",
+  "questReferences": [],
+  "obtainment": {
+   "version": 3,
+   "sections": [
+    {
+     "heading": "Obtainment",
+     "steps": [
+      {
+       "text": "Purchasable somewhere near a hidden cave of the Desolate Deep; hidden behind a mysterious locked door. The Trident Rod can be purchased at the Tridents Temple in the Desolate Deep for C$ 150,000 after opening its gates.",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "Tridents Temple",
+         "name": "Tridents Temple",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Desolate Deep",
+         "name": "Desolate Deep",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      },
+      {
+       "text": "Opening said gates requires sacrificing 5 Enchant Relics, as well as fully completing the Desolate Deep's Bestiary — which can take hours. However, if another player in the server opens the door, it remains open for all for 1 minute. If sourcing the Relics from Merlin, the sum of the costs would be C$ 205,000.",
+       "references": [
+        {
+         "kind": "fish",
+         "page": "Enchant Relic",
+         "name": "Enchant Relics",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Desolate Deep",
+         "name": "Desolate Deep",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Bestiary",
+         "name": "Bestiary",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Merlin",
+         "name": "Merlin",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "heading": "Video Guide",
+     "steps": [
+      {
+       "text": "Obtaining the Trident Rod rewards 1,000 XP in the Rod Journal.",
+       "references": [
+        {
+         "kind": "wiki",
+         "page": "XP",
+         "name": "XP",
+         "quantity": "",
+         "attributes": ""
+        },
+        {
+         "kind": "wiki",
+         "page": "Rod Journal",
+         "name": "Rod Journal",
+         "quantity": "",
+         "attributes": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "references": [
+    {
+     "kind": "fish",
+     "page": "Enchant Relic",
+     "name": "Enchant Relics",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Tridents Temple",
+     "name": "Tridents Temple",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Desolate Deep",
+     "name": "Desolate Deep",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Bestiary",
+     "name": "Bestiary",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Merlin",
+     "name": "Merlin",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "XP",
+     "name": "XP",
+     "quantity": "",
+     "attributes": ""
+    },
+    {
+     "kind": "wiki",
+     "page": "Rod Journal",
+     "name": "Rod Journal",
+     "quantity": "",
+     "attributes": ""
+    }
+   ],
+   "recipes": []
+  },
+  "price": "C$ 150,000",
+  "level": "",
+  "lure": "35%",
+  "luck": "150%",
+  "control": "0.05",
+  "resilience": "0%",
+  "maxWeight": "6,000",
+  "durability": "",
+  "disturbance": "3",
+  "huntFocus": "",
+  "lineDistance": "100",
+  "description": "Was originally the King of the Sea's way of defending the kingdom. All fish have a 30% chance to be atlantean. [Has a chance to stab a fish while catching it, briefly stunning it and increasing progress]",
+  "hint": "Purchasable somewhere near a hidden cave of the Desolate Deep; hidden behind a mysterious locked door.",
+  "unavailable": false,
+  "recommendations": [],
+  "abilities": [
+   {
+    "category": "Mutations",
+    "text": "30% chance for Atlantean",
+    "details": [],
+    "note": ""
+   },
+   {
+    "category": "Slashes",
+    "text": "25% chance per fish movement to slash for +6% progress, stunning the fish for 0.35 seconds.",
+    "details": [],
+    "note": ""
+   }
+  ],
+  "mastery": [
+   {
+    "name": "Captain's Fury",
+    "objective": "Catch 25 × Atlantean Captain's Goldfish with the Trident Rod",
+    "reward": "Atlantean Pontoon Boat",
+    "note": ""
+   },
+   {
+    "name": "Poseidon's Seaweed",
+    "objective": "Use 120 Seaweed",
+    "reward": "Poseidon's Light Lantern",
+    "note": ""
+   },
+   {
+    "name": "Sea Mine Calling",
+    "objective": "Catch Sea Mine x3 with Crab Cages",
+    "reward": "C$ 125,000 and Boomer Title",
+    "note": ""
+   },
+   {
+    "name": "Spear The Elusive",
+    "objective": "Catch 200 Mythical, Legendary fish with Trident Rod",
+    "reward": "+35% Lure Speed Enhancement for the Trident Rod",
+    "note": ""
+   },
+   {
+    "name": "Complete mastery",
+    "objective": "Complete the rod’s mastery tasks.",
+    "reward": "Golden Trident Rod Skin",
+    "note": ""
+   }
+  ],
+  "masteryLevel": "30",
+  "purchaseAccess": {
+   "area": {
+    "region": "Desolate Deep",
+    "page": "Desolate Deep",
+    "revision": 204781,
+    "fetchedAt": "2027-01-01T02:07:29.465Z",
+    "steps": [
+     {
+      "text": "Great part of said location has active sea mines, which explode and kill the player when touched. Many of the game's Diving Equipment are also purchased here.",
+      "references": [
+       {
+        "kind": "wiki",
+        "page": "Accessories",
+        "name": "Diving Equipment",
+        "quantity": "",
+        "attributes": ""
+       }
+      ]
+     },
+     {
+      "text": "Behind Sunstone Island, a lone buoy located at -790, 125, -3100 marks the entrance to the Desolate Deep. The Advanced Diving Gear can be purchased here for C$ 15,000. After descending, the area is splitted into two main tunnels:",
+      "references": [
+       {
+        "kind": "item",
+        "page": "Advanced Diving Gear",
+        "name": "Advanced Diving Gear",
+        "quantity": "",
+        "attributes": ""
+       },
+       {
+        "kind": "wiki",
+        "page": "Sunstone Island",
+        "name": "Sunstone Island",
+        "quantity": "",
+        "attributes": ""
+       }
+      ]
+     },
+     {
+      "text": "The left tunnel leads to a small cave.",
+      "references": []
+     },
+     {
+      "text": "The right tunnel leads to the Desolate Pocket and a Mysterious Crack.",
+      "references": [
+       {
+        "kind": "wiki",
+        "page": "#Desolate Pocket",
+        "name": "Desolate Pocket",
+        "quantity": "",
+        "attributes": ""
+       },
+       {
+        "kind": "wiki",
+        "page": "#Mysterious Crack",
+        "name": "Mysterious Crack",
+        "quantity": "",
+        "attributes": ""
+       }
+      ]
+     }
+    ],
+    "equipment": []
+   },
+   "equipment": []
+  },
+  "stageAsOf": "2026-11-20T20:42:45.401Z"
+ }
+]
